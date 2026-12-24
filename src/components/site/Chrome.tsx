@@ -13,7 +13,7 @@ export function SiteHeader() {
     <header className="wrap sticky top-0 z-[60] h-[76px] pt-2.5">
       <GlassBar>
         <Logo />
-        <div className="mx-auto hidden gap-x-7 font-medium lg:flex">{NAV.map(([h, l]) => <Link key={h} className="nav-link py-2" href={h}>{l}</Link>)}</div>
+        <div className="mx-auto hidden gap-x-4 whitespace-nowrap font-medium lg:flex xl:gap-x-7">{NAV.map(([h, l]) => <Link key={h} className="nav-link py-2" href={h}>{l}</Link>)}</div>
         <div className="ml-auto lg:ml-0"><UserMenu /></div>
         <details className="group relative lg:hidden"><summary className="grid size-10 cursor-pointer list-none place-items-center rounded-full bg-white/60 group-open:bg-white [&::-webkit-details-marker]:hidden" aria-label="Menu"><Menu className="size-5" /></summary><div className="paper card absolute right-0 top-[54px] w-64 p-3 text-ink">{NAV.map(([h, l]) => <Link key={h} className="block rounded-xl px-4 py-3 text-lg font-medium hover:bg-cream" href={h}>{l}</Link>)}</div></details>
       </GlassBar>

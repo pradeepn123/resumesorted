@@ -1,4 +1,5 @@
 "use client";
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { authClient, useSession } from "@/lib/auth-client";
@@ -24,8 +25,8 @@ export function UserMenu() {
   const item = "block w-full px-4 py-2.5 text-left hover:bg-wash";
   return (
     <div className="relative" ref={ref}>
-      <button className="max-w-[160px] truncate py-2 font-bold" aria-expanded={open} onClick={() => setOpen(!open)}>{data.user.name} <span aria-hidden>▾</span></button>
-      {open && <div className="paper absolute right-0 top-full z-40 text-ink w-60 overflow-hidden rounded-xl border border-line"><Link className={item} href="/dashboard">My resumes</Link><Link className={item} href="/invite">Invite friends</Link><Link className={item} href="/account">Account settings</Link><button className={`${item} border-t border-line`} onClick={async () => setError(await logOut())}>Log out</button>{error && <p role="alert" className="px-4 pb-3 text-sm text-danger">{error}</p>}</div>}
+      <button className={`flex h-10 max-w-[calc(100vw-286px)] items-center gap-1.5 rounded-full pl-2 pr-2 font-semibold transition-colors hover:bg-ink/5 sm:max-w-[220px] sm:pl-4 sm:pr-3 lg:max-w-[140px] xl:max-w-[220px] ${open ? "bg-ink/5" : ""}`} aria-expanded={open} onClick={() => setOpen(!open)}><span className="truncate">{data.user.name}</span><ChevronDown className={`size-[18px] flex-none transition-transform ${open ? "rotate-180" : ""}`} strokeWidth={2.25} aria-hidden /></button>
+      {open && <div className="paper absolute right-0 top-[calc(100%+12px)] z-40 text-ink w-60 overflow-hidden rounded-xl border border-line"><Link className={item} href="/dashboard">My resumes</Link><Link className={item} href="/invite">Invite friends</Link><Link className={item} href="/account">Account settings</Link><button className={`${item} border-t border-line`} onClick={async () => setError(await logOut())}>Log out</button>{error && <p role="alert" className="px-4 pb-3 text-sm text-danger">{error}</p>}</div>}
     </div>
   );
 }
