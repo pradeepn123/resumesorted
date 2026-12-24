@@ -46,7 +46,7 @@ export function Hero() {
     <section ref={box} className={`morning relative isolate -mt-[76px] overflow-clip ${stop || away ? "held" : ""}`}>
       <div className="wrap flex flex-col justify-center pt-[clamp(120px,17svh,190px)] lg:min-h-[max(640px,100svh)] lg:pb-14 lg:pt-[96px]">
         <div className="relative z-10 lg:w-[53%]">
-          <h1 className="display text-[clamp(50px,min(7vw,13.5svh),118px)] !leading-[.95] max-lg:text-[clamp(46px,13.2vw,104px)] max-[359px]:text-[42px]">
+          <h1 className="display text-[clamp(50px,min(7vw,13.5svh),104px)] !leading-[1.02] max-lg:text-[clamp(46px,13.2vw,104px)] max-[359px]:text-[42px]">
             <span className="sr-only">Turn your internship, first job or night shift into a resume.</span>
             <span aria-hidden><span className="block"><Words>Turn your</Words></span>
               <span key={now} className="block whitespace-nowrap text-brand"><Words>{s.from}</Words></span>

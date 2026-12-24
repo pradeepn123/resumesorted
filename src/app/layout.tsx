@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { EB_Garamond, IBM_Plex_Mono, IBM_Plex_Sans, Kalam, Lato, Manrope, Mona_Sans, Poppins, Schibsted_Grotesk, Source_Serif_4 } from "next/font/google";
+import { EB_Garamond, IBM_Plex_Mono, IBM_Plex_Sans, Kalam, Lato, Manrope, Mona_Sans, Onest, Poppins, Source_Serif_4 } from "next/font/google";
 import { SITE } from "@/lib/site";
 import { SyncProvider } from "@/components/auth/SyncProvider";
 import { InviteCatcher } from "@/components/site/Invite";
 import "./globals.css";
 
 const mona = Mona_Sans({ subsets: ["latin"], variable: "--font-mona" });
-const schibsted = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted" });
+/** Headings. */
+const onest = Onest({ subsets: ["latin"], variable: "--font-onest" });
 /** Handwriting, for the rough notes on the home page. */
 const kalam = Kalam({ subsets: ["latin"], weight: "400", variable: "--font-kalam", preload: false });
 const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-plex", preload: false });
@@ -25,7 +26,7 @@ export const viewport: Viewport = { themeColor: "#f4f6fc" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={[mona, schibsted, kalam, plex, mono, lato, source, manrope, poppins, garamond].map((f) => f.variable).join(" ")}>
+    <html lang="en" data-scroll-behavior="smooth" className={[mona, onest, kalam, plex, mono, lato, source, manrope, poppins, garamond].map((f) => f.variable).join(" ")}>
       {/* Browser extensions such as ColorZilla add attributes to <body> before React starts. This ignores those, on this tag only. */}
       <body suppressHydrationWarning><SyncProvider />{children}<InviteCatcher /></body>
     </html>
