@@ -1,7 +1,7 @@
 # Render reads this file to set up the site. See DEPLOY.md.
 services:
   - type: web
-    name: resumesorted
+    name: resumesortedapp
     runtime: node
     region: singapore
     # Free sleeps after 15 quiet minutes. For real customers use 0.5c-512mb ($7 a month, always on).
