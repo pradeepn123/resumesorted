@@ -18,8 +18,10 @@ In VS Code, open Source Control (the branch icon on the left), press **Publish B
 3. Fill in what it asks for:
    - `DATABASE_URL`: the Neon connection string
    - `GROQ_API_KEY`: a new key from console.groq.com/keys
+   - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: copy both from `.env.local`
    - `NEXT_PUBLIC_CONTACT_EMAIL`: an address visitors may see. It is shown on public pages.
-4. Press **Apply**. When it finishes, Render shows the address, such as `https://patra-xxxx.onrender.com`.
+4. Press **Apply**. When it finishes, Render shows the address, such as `https://resumesorted-xxxx.onrender.com`.
+5. In Google Cloud, open **Google Auth Platform**, then **Clients**, and open your client. Under **Authorized redirect URIs** add `https://YOUR-SITE/api/auth/callback/google`. Then open **Audience** and press **Publish app**, so everyone can log in and not only test users.
 
 The tables are created at the first start. The log lists anything still missing.
 

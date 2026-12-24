@@ -1,7 +1,7 @@
 # Render reads this file to set up the site. See DEPLOY.md.
 services:
   - type: web
-    name: patra
+    name: resumesorted
     runtime: node
     region: singapore
     # Free sleeps after 15 quiet minutes. For real customers use 0.5c-512mb ($7 a month, always on).
@@ -19,6 +19,10 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: GROQ_API_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: NEXT_PUBLIC_CONTACT_EMAIL
         sync: false
