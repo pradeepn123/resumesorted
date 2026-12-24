@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets
+.env*
+!.env.example
+
+# Local database
+.data/
+
+# Misc
+.DS_Store
+*.log

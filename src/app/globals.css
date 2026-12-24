@@ -1,0 +1,122 @@
+@import "tailwindcss";
+@import "./resume.css";
+
+@theme {
+  --color-ink: #151512;
+  --color-soft: #5c5b53;
+  --color-line: #dcd8ca;
+  --color-cream: #f5f3ec;
+  --color-sand: #e9e5d9;
+  --color-sky: #eef6c6;
+  --color-wash: #f5f3ec;
+  --color-brand: #4b6400;
+  --color-danger: #a3241c;
+  --color-ok: #3f6212;
+  --color-lime: #d8f24f;
+  --color-lilac: #cdc2fa;
+  --color-peach: #fbd0ab;
+  --color-mint: #c9ead9;
+  --color-coal: #23231e;
+  --font-ui: var(--font-mona), "Segoe UI", sans-serif;
+  --font-head: var(--font-funnel), "Segoe UI", sans-serif;
+}
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-ui); color: var(--color-ink); background: var(--color-cream); font-size: 16px; line-height: 1.5; }
+button, a, summary, select, label { touch-action: manipulation; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .4; }
+:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+
+@layer components {
+  .wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: clamp(18px, 4vw, 40px); }
+  .display { font-family: var(--font-head); font-weight: 600; line-height: 1.04; letter-spacing: -.025em; text-wrap: balance; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 600; white-space: nowrap; transition: background .2s, color .2s, border-color .2s, transform .2s; }
+  .btn:active { transform: scale(.97); }
+  .btn-main, .btn-dark { background: var(--color-ink); color: #fff; }
+  .btn-main:hover:not(:disabled), .btn-dark:hover:not(:disabled) { background: #38372f; }
+  .btn-lime { background: var(--color-lime); color: var(--color-ink); }
+  .btn-lime:hover { background: #e6fa7d; }
+  .btn-line { border: 1.5px solid #15151240; background: #ffffff80; }
+  .btn-line:hover { border-color: var(--color-ink); background: #fff; }
+  .btn-lg { min-height: 58px; padding: 0 30px; font-size: 17px; }
+  .btn-sm { min-height: 40px; padding: 0 16px; font-size: 15px; }
+  /* A round arrow at the end of the main buttons */
+  .go { padding-right: 9px; gap: 16px; }
+  .go::after { content: ""; width: 40px; height: 40px; border-radius: 50%; flex: none; background: var(--color-lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23151512' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 19px no-repeat; transition: background-position .3s, transform .3s; }
+  .btn-lime.go::after { background-color: #fff; }
+  .btn-sm.go { padding-right: 5px; gap: 10px; }
+  .btn-sm.go::after { width: 30px; height: 30px; background-size: 15px; }
+  .go:hover::after { transform: translateX(2px) scale(1.06); }
+  .icon-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: var(--color-soft); flex: none; }
+  .icon-btn:hover:not(:disabled) { background: var(--color-wash); color: var(--color-ink); }
+  .field { width: 100%; border: 1.5px solid var(--color-line); border-radius: 12px; background: #fff; padding: 9px 13px; font-size: 16px; line-height: 1.4; color: var(--color-ink); }
+  .field:hover { border-color: #b5b09f; }
+  .field:focus { outline: none; border-color: var(--color-ink); box-shadow: 0 0 0 3px #d8f24fb0; }
+  .label { display: block; font-size: 14px; font-weight: 500; color: var(--color-soft); margin-bottom: 3px; }
+  .paper { background: #fff; box-shadow: 0 1px 2px #2a281c1f, 0 18px 40px -18px #2a281c59; }
+  .swatch { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--color-line); flex: none; }
+  .swatch[aria-pressed=true] { box-shadow: 0 0 0 2.5px var(--color-ink); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+.on-dark :focus-visible { outline-color: var(--color-lime); }
+.nav-link { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size .25s; }
+.nav-link:hover, .nav-link[aria-current] { background-size: 100% 2px; }
+.panel { border-radius: clamp(24px, 2.8vw, 40px); }
+.card { border-radius: clamp(20px, 2vw, 28px); }
+.mark { background: linear-gradient(var(--color-lime), var(--color-lime)) 0 88% / 100% .36em no-repeat; }
+
+/* The bar is clear at the top of a page and fills in as you scroll. */
+.site-head::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-cream); border-bottom: 1px solid #15151214; }
+
+/* Soft colour behind the openings */
+.glow { position: absolute; border-radius: 50%; pointer-events: none; }
+
+/* Cards lift towards you */
+.tilt { transition: transform .4s cubic-bezier(.2, .8, .2, 1), box-shadow .4s; }
+@media (hover: hover) { .tilt:hover, .group:hover .tilt { transform: translateY(-8px) rotate(-.6deg); box-shadow: 0 34px 50px -26px #2a281c80; } }
+
+/* Movement. Everything is visible without it: each animation only says where things come from. */
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } }
+@keyframes unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes scan { from { transform: translateY(-100%); } 96% { opacity: 1; } to { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(36px); } }
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.8); } }
+@keyframes word { from { transform: translateY(115%) rotate(4deg); } }
+@keyframes underline { from { background-size: 0 .36em; } }
+@keyframes fill { from { transform: scaleX(0); } }
+@keyframes strike { from { background-size: 0 2px; } }
+@keyframes drop { from { opacity: 0; transform: translateY(-46px) rotate(-14deg); } }
+@keyframes confetti { from { opacity: 0; } 12% { opacity: 1; transform: translate(calc(var(--x) * .7), var(--y)) rotate(calc(var(--r) / 2)); } to { opacity: 0; transform: translate(var(--x), 60px) rotate(var(--r)); } }
+@keyframes float { 50% { translate: var(--fx, 0) var(--fy, -12px); } }
+@keyframes slide { from { transform: translateX(3vw); } to { transform: translateX(-36%); } }
+@keyframes fade { to { opacity: 1; } }
+@keyframes fan { from { rotate: 0deg; translate: 0 40%; } }
+.wipe { animation: wipe .7s cubic-bezier(.3, 0, .2, 1) both; }
+.unroll { animation: unroll 1.5s cubic-bezier(.45, 0, .25, 1) both; }
+.scan { animation: scan 1.5s cubic-bezier(.45, 0, .25, 1) both; }
+.rise { animation: rise .8s cubic-bezier(.2, .8, .2, 1) both; }
+.pop { animation: pop .55s cubic-bezier(.3, 1.6, .5, 1) both; }
+.drop { animation: drop .7s cubic-bezier(.3, 1.4, .5, 1) both; }
+.fill { transform-origin: 0 50%; animation: fill 1s linear both; }
+.strike { background: linear-gradient(currentColor, currentColor) 0 55% / 100% 2px no-repeat; animation: strike .5s ease-out both; }
+.confetti { opacity: 0; animation: confetti 2.2s cubic-bezier(.2, .7, .4, 1) both; }
+.float { animation: float 7s ease-in-out infinite; }
+.word { display: inline-block; overflow: clip; padding: .06em .05em .2em; margin: -.06em -.05em -.2em; vertical-align: top; }
+.word > span { display: inline-block; transform-origin: 0 100%; animation: word .8s cubic-bezier(.2, .85, .2, 1) both; }
+.mark.wipe { animation: underline .7s .45s cubic-bezier(.3, 0, .2, 1) both; }
+/* .wait: not on screen yet. .held: paused by the visitor. */
+.wait *, .held, .held * { animation-play-state: paused !important; }
+@media (scripting: none) { .wait * { animation: none !important; } }
+
+/* Movement tied to scrolling. Browsers without it show the page still. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    .site-head::before { opacity: 0; animation: fade linear both; animation-timeline: scroll(); animation-range: 0 90px; }
+    .slide { animation: slide linear both; animation-timeline: view(); }
+    .draw { transform-origin: 0 50%; animation: fill linear both; animation-timeline: view(); animation-range: entry 60% cover 55%; }
+    .fanned { view-timeline: --fan; }
+    .fan { animation: fan linear both; animation-timeline: --fan; animation-range: entry 20% cover 50%; }
+  }
+}

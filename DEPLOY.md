@@ -1,0 +1,47 @@
+# Putting the site live
+
+You need four free accounts: GitHub (keeps the code), Neon (database), Render (runs the site) and Groq (AI).
+
+## 1. Put the code on GitHub
+
+In VS Code, open Source Control (the branch icon on the left), press **Publish Branch**, sign in to GitHub, and choose **private repository**. Your keys in `.env.local` are not uploaded.
+
+## 2. Make the database
+
+1. Sign up at neon.com and create a project. Choose the region **AWS Asia Pacific (Singapore)**; it cannot be changed later.
+2. Press **Connect** and copy the connection string. It starts with `postgresql://`. Treat it like a password.
+
+## 3. Create the site
+
+1. Sign up at render.com with your GitHub account.
+2. Choose **New**, then **Blueprint**, and pick your repository. Render reads `render.yaml`.
+3. Fill in what it asks for:
+   - `DATABASE_URL`: the Neon connection string
+   - `GROQ_API_KEY`: a new key from console.groq.com/keys
+   - `NEXT_PUBLIC_CONTACT_EMAIL`: an address visitors may see. It is shown on public pages.
+4. Press **Apply**. When it finishes, Render shows the address, such as `https://patra-xxxx.onrender.com`.
+
+The tables are created at the first start. The log lists anything still missing.
+
+## 4. Turn on payments
+
+Until this is done, visitors can build resumes but **cannot download them**.
+
+1. Sign up at razorpay.com. Get **test** keys first (`rzp_test_...`).
+2. In Render, open the site, then **Environment**, and add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`.
+3. In Razorpay, add a webhook: address `https://YOUR-SITE/api/pay/webhook`, events `order.paid` and `payment.captured`, and a secret you make up. Put the same secret in Render as `RAZORPAY_WEBHOOK_SECRET`.
+4. Buy a resume on your own site with Razorpay's test details.
+5. Finish Razorpay's identity check, then swap in the live keys and make a live webhook.
+
+## 5. Before you tell customers
+
+- **Keep it awake.** The free plan sleeps after 15 quiet minutes and takes about a minute to wake. Render says not to use it for a real business. In `render.yaml` change `plan: free` to `plan: 0.5c-512mb` ($7 a month) and push.
+- **Your own domain.** Buy one, add it in Render under Settings, Custom Domains, then set `BETTER_AUTH_URL` to `https://yourdomain`, and update the webhook address.
+- **Email.** Without it nobody can reset a password. Sign up at resend.com, verify your domain, then set `RESEND_API_KEY` and `MAIL_FROM`, for example `Patra <hello@yourdomain>`. New accounts must then confirm their email.
+- **Name.** "Patra" is a stand-in. Change it in `src/lib/site.ts` and check nobody else owns the name.
+- **Legal pages.** Have someone qualified read `/privacy`, `/terms` and `/refunds`.
+- **AI limit.** Groq's free plan allows 100 requests a day for the whole site.
+
+## Later changes
+
+Commit and push. Render updates the site by itself.

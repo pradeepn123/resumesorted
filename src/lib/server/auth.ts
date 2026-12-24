@@ -1,0 +1,44 @@
+import { betterAuth, type BetterAuthOptions } from "better-auth";
+import { getMigrations } from "better-auth/db/migration";
+import { COOKIE } from "../rewards";
+import { SITE } from "../site";
+import { db, migrate, ready } from "./db";
+import { mailReady, sendMail } from "./mail";
+import { joined } from "./rewards";
+
+const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, NODE_ENV } = process.env;
+export const googleReady = Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
+
+/** Render tells the site its own address; set BETTER_AUTH_URL once you have your own domain. */
+export const siteUrl = process.env.BETTER_AUTH_URL || process.env.RENDER_EXTERNAL_URL;
+
+const options = {
+  appName: SITE.name,
+  database: { db, type: "postgres" },
+  baseURL: siteUrl,
+  secret: process.env.BETTER_AUTH_SECRET,
+  trustedOrigins: NODE_ENV === "production" ? [] : ["http://localhost:*"],
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+    requireEmailVerification: mailReady,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => { await sendMail(user.email, `Reset your ${SITE.name} password`, `Open this link to choose a new password:\n${url}\n\nIt works for one hour. If you did not ask for this, ignore this email.`); },
+  },
+  emailVerification: {
+    sendOnSignUp: mailReady,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url }) => { await sendMail(user.email, `Confirm your ${SITE.name} email`, `Open this link to finish creating your account:\n${url}`); },
+  },
+  socialProviders: googleReady ? { google: { clientId: GOOGLE_CLIENT_ID!, clientSecret: GOOGLE_CLIENT_SECRET! } } : {},
+  user: { deleteUser: { enabled: true } },
+  databaseHooks: { user: { create: { after: async (user, ctx) => {
+    // An invite that cannot be counted must never stop someone from joining.
+    try { await joined(user.id, ctx?.getCookie(COOKIE)); } catch (e) { console.error("Invite not counted:", (e as Error).message); }
+  } } } },
+} satisfies BetterAuthOptions;
+
+export const auth = betterAuth(options);
+const authMigrations = async () => { await (await getMigrations(options)).runMigrations(); };
+export const dbReady = () => ready(authMigrations);
+export const runMigrations = () => migrate(authMigrations);

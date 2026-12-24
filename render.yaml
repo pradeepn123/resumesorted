@@ -1,0 +1,24 @@
+# Render reads this file to set up the site. See DEPLOY.md.
+services:
+  - type: web
+    name: patra
+    runtime: node
+    region: singapore
+    # Free sleeps after 15 quiet minutes. For real customers use 0.5c-512mb ($7 a month, always on).
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:live
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      # Render asks for these when you create the site. They are never stored in the code.
+      - key: DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: NEXT_PUBLIC_CONTACT_EMAIL
+        sync: false

@@ -1,0 +1,40 @@
+import { Menu } from "lucide-react";
+import Link from "next/link";
+import { UserMenu } from "@/components/auth/UserMenu";
+import { SITE } from "@/lib/site";
+import { JobStart } from "./FootParts";
+import { Wordmark } from "./Logo";
+
+export const Logo = () => <Link href="/" aria-label={`${SITE.name}, home page`}><Wordmark /></Link>;
+const NAV = [["/templates", "Templates"], ["/create/ai", "Write with AI"], ["/checker", "Resume checker"], ["/pricing", "Pricing"], ["/dashboard", "My resumes"]];
+export function SiteHeader() {
+  return (
+    <header className="site-head sticky top-0 z-50">
+      <nav className="wrap flex h-[76px] items-center gap-3" aria-label="Main">
+        <Logo />
+        <div className="mx-auto hidden gap-x-7 font-medium lg:flex">{NAV.map(([h, l]) => <Link key={h} className="nav-link py-2" href={h}>{l}</Link>)}</div>
+        <div className="ml-auto lg:ml-0"><UserMenu /></div>
+        <details className="group relative lg:hidden"><summary className="grid size-11 cursor-pointer list-none place-items-center rounded-full bg-white group-open:bg-lime [&::-webkit-details-marker]:hidden" aria-label="Menu"><Menu className="size-5" /></summary><div className="paper card absolute right-0 top-[54px] w-64 p-3">{NAV.map(([h, l]) => <Link key={h} className="block rounded-xl px-4 py-3 text-lg font-medium hover:bg-cream" href={h}>{l}</Link>)}</div></details>
+      </nav>
+    </header>
+  );
+}
+const FOOT = [
+  ["Make a resume", ["/create", "Step by step"], ["/create/ai", "Write with AI"], ["/checker", "Resume checker"], ["/import", "Import a resume"], ["/templates", "Templates"]],
+  ["Your account", ["/dashboard", "My resumes"], ["/invite", "Invite friends"], ["/pricing", "Pricing"], ["/#questions", "Questions"], ["/contact", "Contact us"]],
+  ["The small print", ["/privacy", "Privacy policy"], ["/terms", "Terms"], ["/refunds", "Refunds"]],
+] as const;
+export function SiteFooter() {
+  return (
+    <footer className="px-[clamp(8px,1.2vw,18px)] pb-[clamp(8px,1.2vw,18px)]">
+      <div className="panel overflow-clip bg-white">
+        <div className="wrap pt-[clamp(24px,3.4vw,48px)]"><JobStart /></div>
+        <div className="wrap grid gap-10 py-[clamp(44px,5vw,72px)] sm:grid-cols-3 lg:grid-cols-[1.7fr_1fr_1fr_1fr]">
+          <div className="sm:col-span-3 lg:col-span-1"><p className="font-head max-w-[13em] text-[clamp(24px,2.2vw,32px)] font-semibold leading-tight tracking-[-.02em]">{SITE.tagline}</p></div>
+          {FOOT.map(([t, ...links]) => <div key={t}><h2 className="text-[15px] text-soft">{t}</h2><ul className="mt-3 space-y-1.5">{links.map(([h, l]) => <li key={h}><Link className="nav-link inline-block py-0.5 text-[17px] font-medium" href={h}>{l}</Link></li>)}</ul></div>)}
+        </div>
+        <p className="wrap border-t border-line py-6 text-[15px] text-soft">© {new Date().getFullYear()} {SITE.name}</p>
+      </div>
+    </footer>
+  );
+}

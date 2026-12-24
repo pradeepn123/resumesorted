@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, test } from "node:test";
+
+// A private database and a stand-in for Razorpay: nothing leaves this computer.
+Object.assign(process.env, { LOCAL_DB_DIR: mkdtempSync(join(tmpdir(), "pay-")), DATABASE_URL: "", BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret", BETTER_AUTH_URL: "http://localhost", RAZORPAY_KEY_ID: "id", RAZORPAY_KEY_SECRET: "sec", RAZORPAY_WEBHOOK_SECRET: "hook" });
+let n = 0, sent: { amount: number } | null = null;
+globalThis.fetch = (async (_u: string, o: RequestInit) => { sent = JSON.parse(String(o.body)); return Response.json({ id: `order_${++n}` }); }) as typeof fetch;
+const hmac = (k: string, b: string) => createHmac("sha256", k).update(b).digest("hex");
+
+test("order, confirmation and webhook unlock only what was bought", async () => {
+  const { auth, dbReady } = await import("../src/lib/server/auth");
+  const { db } = await import("../src/lib/server/db");
+  const pay = await import("../src/lib/server/pay");
+  const verify = (await import("../src/app/api/pay/verify/route")).POST, order = (await import("../src/app/api/pay/order/route")).POST, hook = (await import("../src/app/api/pay/webhook/route")).POST, docx = (await import("../src/app/api/export/docx/route")).POST;
+  after(() => db.destroy());
+  await dbReady();
+  const join_ = async (email: string, invite = "") => { const r = await auth.api.signUpEmail({ body: { email, name: "T", password: "password 1" }, headers: new Headers(invite ? { cookie: `patra-invite=${invite}` } : {}), asResponse: true }); return { cookie: r.headers.getSetCookie().map((c) => c.split(";")[0]).join("; "), id: (await r.json()).user.id as string }; };
+  const a = await join_("a@example.com"), b = await join_("b@example.com");
+  const req = (who: { cookie: string } | null, body: unknown) => new Request("http://localhost/x", { method: "POST", body: JSON.stringify(body), headers: who ? { cookie: who.cookie } : {} });
+  await db.insertInto("resume").values(["r1", "r2"].map((id) => ({ userId: a.id, id, body: "{}" as never, updatedAt: "1" }))).execute();
+
+  assert.equal((await order(req(null, { plan: "single", resumeId: "r1" }))).status, 401);
+  assert.equal((await order(req(a, { plan: "toString", resumeId: "r1" }))).status, 400);
+  assert.equal((await order(req(b, { plan: "single", resumeId: "r1" }))).status, 409);
+  const { orderId } = await (await order(req(a, { plan: "single", resumeId: "r1", amount: 1 }))).json();
+  assert.equal(sent!.amount, 2900);
+  assert.equal((await pay.access(a.id, "r1")).unlocked, false);
+  assert.equal((await verify(req(a, { orderId, paymentId: "p1", signature: hmac("wrong", `${orderId}|p1`) }))).status, 400);
+  assert.equal((await verify(req(b, { orderId, paymentId: "p1", signature: hmac("sec", `${orderId}|p1`) }))).status, 404);
+  assert.equal((await pay.access(a.id, "r1")).unlocked, false);
+  assert.equal((await verify(req(a, { orderId, paymentId: "p1", signature: hmac("sec", `${orderId}|p1`) }))).status, 200);
+  assert.equal((await pay.access(a.id, "r1")).unlocked, true); assert.equal((await pay.access(a.id, "r2")).unlocked, false); assert.equal((await pay.access(b.id, "r1")).unlocked, false);
+
+  const second = await (await order(req(a, { plan: "pass", resumeId: "r2" }))).json();
+  const raw = JSON.stringify({ event: "order.paid", payload: { payment: { entity: { id: "p2", order_id: second.orderId } } } });
+  const call = (sig: string) => hook(new Request("http://localhost/x", { method: "POST", body: raw, headers: { "x-razorpay-signature": sig } }));
+  assert.equal((await call(hmac("sec", raw))).status, 400); assert.equal((await pay.access(a.id, "r2")).unlocked, false);
+  assert.equal((await call(hmac("hook", raw))).status, 200); assert.equal((await pay.access(a.id, "r2")).unlocked, true);
+
+  const { developerSample } = await import("../src/lib/sample"); const { designFor } = await import("../src/lib/templates");
+  const doc = { id: "r1", name: "x", updatedAt: 1, design: designFor("ledger"), data: developerSample() };
+  assert.equal((await docx(req(b, doc))).status, 402); assert.equal((await docx(req(a, doc))).status, 200);
+
+  // Invites: 2 points each way, only for a real code, and never for an account that already exists.
+  const { wallet } = await import("../src/lib/server/rewards"), points = async (id: string) => (await wallet(id)).points, code = (await wallet(b.id)).code;
+  assert.equal((await wallet(b.id)).code, code, "the link stays the same"); assert.equal(await points(b.id), 0);
+  const c = await join_("c@example.com", code); await join_("d@example.com", "zzzzzzzz");
+  await auth.api.signInEmail({ body: { email: "a@example.com", password: "password 1" }, headers: new Headers({ cookie: `patra-invite=${code}` }), asResponse: true });
+  assert.equal(await points(b.id), 2); assert.equal(await points(c.id), 2); assert.equal((await wallet(b.id)).friends, 1);
+  await db.insertInto("resume").values({ userId: b.id, id: "b0", body: "{}" as never, updatedAt: "1" }).execute();
+  const full = await (await order(req(b, { plan: "pass", resumeId: "b0", usePoints: false }))).json(); assert.equal(full.amount, 9900);
+  const less = await (await order(req(b, { plan: "pass", resumeId: "b0", points: 90 }))).json(); assert.equal(sent!.amount, 9702);
+  assert.equal(await points(b.id), 2, "an unpaid order uses nothing");
+  assert.equal((await verify(req(b, { orderId: less.orderId, paymentId: "p3", signature: hmac("sec", `${less.orderId}|p3`) }))).status, 200);
+  assert.equal(await points(b.id), 0); assert.equal((await wallet(b.id)).spent, 2);
+
+  // The pass covers 20 different resumes, even when many are asked for at once.
+  const download = (await import("../src/app/api/pay/download/route")).POST;
+  const got = await Promise.all(Array.from({ length: 24 }, (_, i) => download(req(b, { resumeId: `b${i}` })).then((r) => r.status)));
+  assert.equal(got.filter((x) => x === 200).length, 20); assert.equal(got.filter((x) => x === 402).length, 4);
+  const yes = got.indexOf(200), no = got.indexOf(402);
+  assert.equal((await download(req(b, { resumeId: `b${yes}` }))).status, 200, "again is free"); assert.equal((await docx(req(b, { ...doc, id: `b${no}` }))).status, 402);
+  assert.equal((await pay.access(b.id, `b${no}`)).pass!.left, 0);
+  assert.equal((await order(req(b, { plan: "single", resumeId: "b0" }))).status, got[0] === 200 ? 409 : 200);
+
+  await db.deleteFrom("user" as "resume").where("id", "=", c.id).execute();
+  assert.equal((await wallet(b.id)).friends, 0); assert.equal(await points(b.id), 0, "never below zero");
+});
