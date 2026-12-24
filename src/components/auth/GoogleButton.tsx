@@ -4,7 +4,7 @@ import { authClient } from "@/lib/auth-client";
 import type { GoogleState } from "@/lib/server/auth";
 
 /** What went wrong when Google sent the person back without logging them in. */
-export const googleError = (code: string | null) => (code === "account_not_linked" ? "You already have an account with this email and a password. Log in with those instead." : "The Google login did not finish. Try again, or use your email.");
+export const googleError = (code: string | null) => (code === "account_not_linked" ? "Google has not confirmed this email address, so it cannot open the account that uses it. Log in with your password instead." : "The Google login did not finish. Try again, or use your email.");
 export function GoogleButton({ state, next }: { state: GoogleState; next: string }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const go = async () => {

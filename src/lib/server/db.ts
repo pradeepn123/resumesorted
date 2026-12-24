@@ -11,8 +11,9 @@ export interface DB {
   fixed_name: { orderId: string; resumeId: string; userId: string; name: string };
   invite: { userId: string; code: string };
   referral: { friendId: string; userId: string; createdAt: string };
-  /** Made and changed by Better Auth. Only read here, except that a new login ends the older ones. */
-  user: { id: string; emailVerified: boolean };
+  /** Made and changed by Better Auth. Only read here, except that a new login ends the older ones, and Google replaces an unconfirmed password. */
+  user: { id: string; email: string; emailVerified: boolean };
+  account: { id: string; userId: string; providerId: string };
   session: { id: string; userId: string; createdAt: Date };
 }
 

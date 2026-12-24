@@ -16,6 +16,21 @@ export const googleState: GoogleState = googleReady ? "on" : NODE_ENV === "produ
 /** Render tells the site its own address; set BETTER_AUTH_URL once you have your own domain. */
 export const siteUrl = process.env.BETTER_AUTH_URL || process.env.RENDER_EXTERNAL_URL;
 
+/** Google has just proved who owns this address. An account made with it but never confirmed may be a stranger's, so its
+ *  password and logins end before the owner is let in. Without this, whoever made it could read the owner's resumes. */
+async function claimByGoogle(p: { email?: string; email_verified?: boolean }) {
+  if (!p.email || p.email_verified !== true) return {};
+  const email = p.email.toLowerCase();
+  await db.transaction().execute(async (t) => {
+    const u = await t.selectFrom("user").select("id").where("email", "=", email).where("emailVerified", "=", false).forUpdate().executeTakeFirst();
+    if (!u) return;
+    await t.deleteFrom("account").where("userId", "=", u.id).where("providerId", "=", "credential").execute();
+    await t.deleteFrom("session").where("userId", "=", u.id).execute();
+    await t.updateTable("user").set({ emailVerified: true }).where("id", "=", u.id).execute();
+  });
+  return {};
+}
+
 const options = {
   appName: SITE.name,
   database: { db, type: "postgres" },
@@ -34,7 +49,7 @@ const options = {
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => { await sendMail(user.email, `Confirm your ${SITE.name} email`, `Open this link to finish creating your account:\n${url}`); },
   },
-  socialProviders: googleReady ? { google: { clientId: GOOGLE_CLIENT_ID!, clientSecret: GOOGLE_CLIENT_SECRET! } } : {},
+  socialProviders: googleReady ? { google: { clientId: GOOGLE_CLIENT_ID!, clientSecret: GOOGLE_CLIENT_SECRET!, mapProfileToUser: claimByGoogle } } : {},
   user: { deleteUser: { enabled: true } },
   databaseHooks: { user: { create: { after: async (user, ctx) => {
     // An invite that cannot be counted must never stop someone from joining.
