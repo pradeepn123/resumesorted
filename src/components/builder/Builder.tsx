@@ -100,7 +100,7 @@ function Editor({ resume, access }: { resume: Resume; access: ReturnType<typeof 
   const { score, checks } = runChecks(resume);
   const fresh = untouched(resume.data), parts = ["basics", ...resume.data.sections.filter((x) => x.visible).map((x) => x.id)], ready = parts.filter((x) => partState(resume.data, x, fresh) === "done").length;
   const pages = render(tab === "write" ? open : undefined), style = (d: Partial<Design>) => setDesign(id, d);
-  const tabButton = "flex flex-col items-center justify-center gap-1 rounded-2xl text-[13px] font-semibold transition-colors";
+  const tabButton = "flex flex-col items-center justify-center gap-1 rounded-2xl text-[13px] font-semibold max-[359px]:text-[11.5px] transition-colors";
   return (
     <div className="flex h-dvh flex-col bg-cream">
       <header className="flex min-h-[68px] flex-none items-center gap-2 px-3 sm:px-4">
@@ -108,9 +108,9 @@ function Editor({ resume, access }: { resume: Resume; access: ReturnType<typeof 
         <div className="min-w-0 flex-1 sm:flex-none"><input aria-label="Resume name" className="font-head block w-full min-w-0 truncate rounded-lg bg-transparent px-2 py-0.5 text-lg font-semibold hover:bg-white focus:bg-white sm:w-[300px]" value={resume.name} onChange={(e) => rename(id, e.target.value)} /><p className="hidden px-2 text-sm text-soft lg:block"><SaveState /></p></div>
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <button className="icon-btn" aria-label="Undo" title="Undo" disabled={!hist?.past.length} onClick={() => undo(id)}><Undo2 className="size-5" /></button>
-          <button className="icon-btn max-sm:!hidden" aria-label="Redo" title="Redo" disabled={!hist?.future.length} onClick={() => redo(id)}><Redo2 className="size-5" /></button>
+          <button className="icon-btn max-[379px]:!hidden" aria-label="Redo" title="Redo" disabled={!hist?.future.length} onClick={() => redo(id)}><Redo2 className="size-5" /></button>
           <button className="hidden items-center gap-2.5 rounded-full bg-white py-1 pl-1 pr-4 font-semibold hover:bg-sand sm:flex" onClick={() => pick("score")}><Ring value={score} />Score {score}</button>
-          <Link className="btn btn-main btn-sm" href={`/download/${id}`}><Download className="size-[18px]" />Download</Link>
+          <Link className="btn btn-main btn-sm" href={`/download/${id}`}><Download className="size-[18px] max-sm:hidden" />Download</Link>
         </div>
       </header>
       {sync.state === "error" && <p role="alert" className="flex-none bg-[#fff0d6] px-5 py-2.5">{sync.message}</p>}
@@ -136,12 +136,12 @@ function Editor({ resume, access }: { resume: Resume; access: ReturnType<typeof 
         </div>
         <div className={`${view === "preview" ? "flex" : "hidden"} relative min-w-0 flex-1 flex-col overflow-clip bg-sand lg:flex lg:rounded-[28px]`}>
           <StyleBar design={resume.design} set={style} pages={count} fit={() => setSqueeze("on")} tooLong={squeeze === "full"} />
-          <div ref={desk} className="min-h-0 flex-1 overflow-auto px-3 pb-10 pt-5 lg:pt-7"><Canvas resume={resume} pages={pages} scale={scale} set={style} edit={editOnPage} go={go} /></div>
-          <div className="paper absolute bottom-4 right-4 hidden items-center rounded-full px-1.5 py-1 lg:flex">
-            <button className="icon-btn !rounded-full" aria-label="Zoom out" onClick={() => setZoom(Math.max(0.3, scale - 0.1))}><Minus className="size-4" /></button>
-            <button className="min-w-14 text-center text-[15px] font-medium tabular-nums" title="Fit to width" onClick={() => setZoom(0)}>{Math.round(scale * 100)}%</button>
-            <button className="icon-btn !rounded-full" aria-label="Zoom in" onClick={() => setZoom(Math.min(1.8, scale + 0.1))}><Plus className="size-4" /></button>
-            <button className="rounded-full px-3 py-1.5 text-[15px] font-medium hover:bg-cream" onClick={() => setZoom(Math.max(0.3, ((desk.current?.clientHeight ?? 800) - 120) / PAGE_H))}>Whole page</button>
+          <div ref={desk} className="min-h-0 flex-1 overflow-auto px-3 pb-20 pt-5 lg:pb-10 lg:pt-7"><Canvas resume={resume} pages={pages} scale={scale} set={style} edit={editOnPage} go={go} /></div>
+          <div className="paper absolute bottom-3 right-3 flex items-center rounded-full px-1.5 py-1 lg:bottom-4 lg:right-4">
+            <button className="icon-btn !rounded-full" aria-label="Zoom out" onClick={() => setZoom(Math.max(0.3, scale - 0.15))}><Minus className="size-4" /></button>
+            <button className="min-h-10 min-w-14 text-center text-[15px] font-medium tabular-nums" title="Fit to width" onClick={() => setZoom(0)}>{Math.round(scale * 100)}%</button>
+            <button className="icon-btn !rounded-full" aria-label="Zoom in" onClick={() => setZoom(Math.min(1.8, scale + 0.15))}><Plus className="size-4" /></button>
+            <button className="hidden rounded-full px-3 py-1.5 text-[15px] font-medium hover:bg-cream lg:block" onClick={() => setZoom(Math.max(0.3, ((desk.current?.clientHeight ?? 800) - 120) / PAGE_H))}>Whole page</button>
           </div>
         </div>
       </div>

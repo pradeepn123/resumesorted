@@ -51,12 +51,19 @@ button:disabled { cursor: not-allowed; opacity: .4; }
   .go:hover::after { transform: translateX(2px) scale(1.06); }
   .icon-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: var(--color-soft); flex: none; }
   .icon-btn:hover:not(:disabled) { background: var(--color-wash); color: var(--color-ink); }
+  /* A plain text button, tall enough for a finger */
+  .tap { display: inline-flex; align-items: center; min-height: 40px; }
+  @media (pointer: coarse) { .icon-btn { width: 40px; height: 40px; } }
+  @media (max-width: 400px) { .btn-lg { padding: 8px 20px; white-space: normal; line-height: 1.25; text-align: center; } }
   .field { width: 100%; border: 1.5px solid var(--color-line); border-radius: 12px; background: #fff; padding: 9px 13px; font-size: 16px; line-height: 1.4; color: var(--color-ink); }
   .field:hover { border-color: #a9b2cc; }
   .field:focus { outline: none; border-color: var(--color-ink); box-shadow: 0 0 0 3px #ffb27ab0; }
   .label { display: block; font-size: 14px; font-weight: 500; color: var(--color-soft); margin-bottom: 3px; }
   .paper { background: #fff; box-shadow: 0 1px 2px #0c12301f, 0 18px 40px -18px #0c123059; }
   .swatch { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--color-line); flex: none; }
+  /* Easier to hit with a finger than it looks */
+  .swatch { position: relative; }
+  .swatch::after { content: ""; position: absolute; inset: -7px; }
   .swatch[aria-pressed=true] { box-shadow: 0 0 0 2.5px var(--color-ink); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

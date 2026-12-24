@@ -18,7 +18,7 @@ export function StyleBar({ design, set, pages, fit, tooLong }: { design: Design;
   return (
     <div className="z-20 hidden flex-none items-center gap-x-2.5 gap-y-1 bg-white px-3 py-2 2xl:gap-x-5 lg:flex lg:flex-wrap lg:justify-center xl:flex-nowrap" role="toolbar" aria-label="Quick style">
       <div className="flex items-center gap-2" role="group" aria-label="Colour">{getTemplate(design.template).swatches.map((c) => <button key={c} className="swatch !size-7" style={{ background: c }} aria-label={`Colour ${c}`} aria-pressed={c === design.accent} onClick={() => set({ accent: c })} />)}</div>
-      <select aria-label="Font" className="h-10 rounded-full bg-cream px-3 text-[15px] font-medium" value={design.font} onChange={(e) => set({ font: e.target.value as FontId })}>{(Object.keys(FONTS) as FontId[]).map((f) => <option key={f} value={f}>{FONTS[f].name}</option>)}</select>
+      <select aria-label="Font" className="h-10 rounded-full bg-cream px-3 font-medium" value={design.font} onChange={(e) => set({ font: e.target.value as FontId })}>{(Object.keys(FONTS) as FontId[]).map((f) => <option key={f} value={f}>{FONTS[f].name}</option>)}</select>
       <Step label="Text" less="Smaller text" more="Larger text" value={design.scale} min={0.8} max={1.25} by={0.05} set={(scale) => set({ scale })} />
       <Step label="Space" less="Less space" more="More space" value={design.spacing} min={0.5} max={1.7} by={0.1} set={(spacing) => set({ spacing })} />
       {pages > 1 ? <button className="btn btn-lime btn-sm" onClick={fit} title={tooLong ? "Shorten or hide a section" : undefined}>{tooLong ? `Still ${pages} pages` : "Fit to one page"}</button> : <span className="whitespace-nowrap pr-1 text-[15px] text-soft">1 page</span>}

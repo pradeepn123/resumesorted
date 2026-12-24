@@ -111,7 +111,7 @@ function Steps({ resume }: { resume: Resume }) {
               {step === "basics" && <BasicsForm b={data.basics} setB={(k) => (v) => upd((d) => ({ ...d, basics: { ...d.basics, [k]: v } }))} />}
               {section && <Items key={section.id} openFirst s={section} job={data.basics.title} set={setItems(section.id)} />}
               {step !== "basics" && step !== "extras" && !section && <p className="card bg-white p-6">This section was deleted. You can add it again in the full editor.</p>}
-              {step === "extras" && <div className="space-y-7"><AddSections extrasOnly data={data} edit={upd} onAdd={() => {}} />{extras.map((s) => <section key={s.id}><div className="mb-2 flex items-center justify-between"><h2 className="font-head text-xl font-semibold">{s.title}</h2><button className="font-medium text-danger underline" onClick={() => clear((d) => ({ ...d, sections: d.sections.filter((x) => x.id !== s.id) }))}>Remove</button></div><Items s={s} job={data.basics.title} set={setItems(s.id)} /></section>)}</div>}
+              {step === "extras" && <div className="space-y-7"><AddSections extrasOnly data={data} edit={upd} onAdd={() => {}} />{extras.map((s) => <section key={s.id}><div className="mb-2 flex items-center justify-between"><h2 className="font-head text-xl font-semibold">{s.title}</h2><button className="tap font-medium text-danger underline" onClick={() => clear((d) => ({ ...d, sections: d.sections.filter((x) => x.id !== s.id) }))}>Remove</button></div><Items s={s} job={data.basics.title} set={setItems(s.id)} /></section>)}</div>}
             </div></div>
           </main>
           <section aria-label="Your resume" className={`${page ? "flex" : "hidden"} min-w-0 flex-1 flex-col overflow-clip bg-sand lg:flex lg:rounded-[28px] xl:flex-[1.15]`}>
@@ -124,10 +124,10 @@ function Steps({ resume }: { resume: Resume }) {
           </section>
         </div>
         <div className="flex flex-none items-center justify-between gap-2 border-t border-line bg-white px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 sm:px-6">
-          {n ? <button className="btn btn-line" onClick={() => to(n - 1)}>Back</button> : <Link className="btn btn-line" href="/dashboard">Leave</Link>}
-          <button className="btn hover:bg-cream lg:!hidden" onClick={() => setPage(!page)}>{page ? <PenLine className="size-[18px]" aria-hidden /> : <FileText className="size-[18px]" aria-hidden />}{page ? "Edit" : "Preview"}</button>
+          {n ? <button className="btn btn-line max-[379px]:!px-3.5" onClick={() => to(n - 1)}>Back</button> : <Link className="btn btn-line max-[379px]:!px-3.5" href="/dashboard">Leave</Link>}
+          <button className="btn hover:bg-cream max-[379px]:!px-2.5 lg:!hidden" onClick={() => setPage(!page)}>{page ? <PenLine className="size-[18px] max-[379px]:hidden" aria-hidden /> : <FileText className="size-[18px] max-[379px]:hidden" aria-hidden />}{page ? "Edit" : "Preview"}</button>
           <p className="hidden text-[15px] text-soft lg:block">You can also click any text on the page and type.</p>
-          <button className="btn btn-main go" onClick={next}>{last ? <><span className="max-sm:hidden">See my resume</span><span className="sm:hidden">Finish</span></> : <><span className="max-sm:hidden">{now === "empty" ? "Skip to" : "Next:"} {label(order[n + 1])}</span><span className="sm:hidden">{now === "empty" ? "Skip" : "Next"}</span></>}</button>
+          <button className="btn btn-main go max-sm:!gap-2.5 max-sm:!pl-[18px] max-[379px]:!gap-2 max-[379px]:!pl-4" onClick={next}>{last ? <><span className="max-sm:hidden">See my resume</span><span className="sm:hidden">Finish</span></> : <><span className="max-sm:hidden">{now === "empty" ? "Skip to" : "Next:"} {label(order[n + 1])}</span><span className="sm:hidden">{now === "empty" ? "Skip" : "Next"}</span></>}</button>
         </div>
         <Cheer when={done === must.length} />
         {measurer}

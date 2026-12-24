@@ -11,7 +11,7 @@ export function ExampleNote({ edit, data, ids }: { edit: Edit; data?: ResumeData
       <p>{left.length ? <><b className="font-semibold">Still example text: {list(left)}.</b> Replace {left.length > 1 ? "them" : "it"}, or take {left.length > 1 ? "them" : "it"} out.</> : <><b className="font-semibold">This is example text.</b> Type over it, or start with empty boxes. Undo brings it back.</>}</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         {ids && <button type="button" className={here} onClick={() => edit((d) => cleared(d, ids))}>{left.length ? "Take out" : "Start empty"}</button>}
-        <button type="button" className={ids ? "font-medium underline" : here} onClick={() => edit((d) => cleared(d))}>Clear all example text</button>
+        <button type="button" className={ids ? "tap font-medium underline" : here} onClick={() => edit((d) => cleared(d))}>Clear all example text</button>
       </div>
     </div>
   );

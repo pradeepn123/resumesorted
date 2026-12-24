@@ -31,9 +31,9 @@ export function SiteFooter({ start = true }: { start?: boolean }) {
     <footer className="wrap pb-[clamp(14px,2vw,28px)]">
       <div className="panel overflow-clip bg-white">
         {start && <div className="inner pt-[clamp(24px,3.4vw,48px)]"><JobStart /></div>}
-        <div className="inner grid gap-10 py-[clamp(44px,5vw,72px)] sm:grid-cols-3 lg:grid-cols-[1.7fr_1fr_1fr_1fr]">
-          <div className="sm:col-span-3 lg:col-span-1"><p className="font-head max-w-[13em] text-[clamp(24px,2.2vw,32px)] font-semibold leading-tight tracking-[-.02em]">{SITE.tagline}</p></div>
-          {FOOT.map(([t, ...links]) => <div key={t}><h2 className="text-[15px] text-soft">{t}</h2><ul className="mt-3 space-y-1.5">{links.map(([h, l]) => <li key={h}><Link className="nav-link inline-block py-0.5 text-[17px] font-medium" href={h}>{l}</Link></li>)}</ul></div>)}
+        <div className="inner grid grid-cols-2 gap-x-5 gap-y-9 py-[clamp(36px,5vw,72px)] sm:grid-cols-3 sm:gap-10 lg:grid-cols-[1.7fr_1fr_1fr_1fr]">
+          <div className="col-span-2 sm:col-span-3 lg:col-span-1"><p className="font-head max-w-[13em] text-[clamp(24px,2.2vw,32px)] font-semibold leading-tight tracking-[-.02em]">{SITE.tagline}</p></div>
+          {FOOT.map(([t, ...links]) => <div key={t} className="group/list max-sm:last:col-span-2"><h2 className="text-[15px] text-soft">{t}</h2><ul className="mt-3 space-y-0.5 max-sm:group-last/list:flex max-sm:group-last/list:flex-wrap max-sm:group-last/list:gap-x-6 max-sm:group-last/list:space-y-0 sm:space-y-1.5">{links.map(([h, l]) => <li key={h}><Link className="nav-link inline-block py-1.5 text-[17px] sm:py-0.5 font-medium" href={h}>{l}</Link></li>)}</ul></div>)}
         </div>
         <div className="inner"><p className="border-t border-line py-6 text-[15px] text-soft">© {new Date().getFullYear()} {SITE.name}</p></div>
       </div>

@@ -27,7 +27,7 @@ function Sortable({ id, label, children }: { id: string; label: string; children
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
   return (
     <div ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} className={isDragging ? "relative z-10 opacity-80" : ""}>
-      {children(<button type="button" className="icon-btn !w-7 cursor-grab touch-none" aria-label={`Move ${label}`} {...attributes} {...listeners}><GripVertical className="size-[18px]" /></button>)}
+      {children(<button type="button" className="icon-btn !w-7 pointer-coarse:!w-9 cursor-grab touch-none" aria-label={`Move ${label}`} {...attributes} {...listeners}><GripVertical className="size-[18px]" /></button>)}
     </div>
   );
 }
@@ -98,7 +98,7 @@ export function BasicsForm({ b, setB, fixedName }: { b: Basics; setB: (k: keyof 
       <Field label="GitHub" value={b.github} onChange={setB("github")} placeholder="github.com/you" />
       <Field wide label="Website or portfolio" value={b.website} onChange={setB("website")} autoComplete="url" />
       <details className="col-span-2 rounded-2xl bg-sand/60 px-4 py-3" open={Boolean(b.dob || b.nationality || b.licence) || undefined}>
-        <summary className="cursor-pointer font-semibold text-brand">Personal details</summary>
+        <summary className="cursor-pointer py-2 font-semibold text-brand">Personal details</summary>
         <p className="mb-3 mt-1 text-[15px] text-soft">Leave these empty unless the employer asks. In many countries they are best kept off a resume.</p>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Date of birth" value={b.dob} onChange={setB("dob")} placeholder="12 May 2003" />
@@ -154,13 +154,13 @@ export function ContentPanel({ data, edit, open, setOpen, example, tips, finish,
     return (
       <div key={open} className="flex min-h-full flex-col">
         <div className="flex-1">
-          <button type="button" className="-ml-1 mb-3 inline-flex items-center gap-1.5 font-medium text-soft hover:text-ink" onClick={() => setOpen("")}><ArrowLeft className="size-[18px]" aria-hidden />All sections</button>
+          <button type="button" className="tap -ml-1 mb-1 gap-1.5 font-medium text-soft hover:text-ink" onClick={() => setOpen("")}><ArrowLeft className="size-[18px]" aria-hidden />All sections</button>
           <h2 id="part-title" tabIndex={-1} className="font-head text-3xl font-semibold tracking-[-.025em] !outline-none">{name(open)}</h2>
           <p className="mb-5 mt-1.5 leading-snug text-soft">{s ? HELP[s.type] : "Name, email and phone matter most. The rest is optional."}</p>
           {example.has(open) && <ExampleNote edit={edit} data={data} ids={[open]} />}
           {!example.has(open) && <Tips tips={tips} />}
           {s ? <Items key={s.id} job={data.basics.title} s={s} set={(items) => setS(s.id, { items })} /> : <BasicsForm b={data.basics} setB={setB} fixedName={fixedName} />}
-          {s && <details className="mt-5"><summary className="cursor-pointer font-medium text-soft">Rename, hide or delete this section</summary>
+          {s && <details className="mt-3"><summary className="cursor-pointer py-2 font-medium text-soft">Rename, hide or delete this section</summary>
             <div className="mt-3 grid gap-3"><Field wide label="Section heading" value={s.title} onChange={(title) => setS(s.id, { title })} />
               <div className="flex flex-wrap gap-2"><button type="button" className="btn btn-line btn-sm" onClick={() => setS(s.id, { visible: !s.visible })}>{s.visible ? "Hide from resume" : "Show on resume"}</button><button type="button" className="btn btn-sm text-danger hover:bg-[#fbe6e4]" onClick={() => { edit((d) => ({ ...d, sections: d.sections.filter((x) => x.id !== s.id) })); setOpen(""); }}>Delete section</button></div></div></details>}
         </div>

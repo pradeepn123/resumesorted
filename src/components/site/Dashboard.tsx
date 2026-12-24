@@ -28,16 +28,16 @@ export function Dashboard() {
       <RewardStrip s={plan} />
       {gone && <div role="status" className="mb-6 flex items-center justify-between gap-4 rounded-md bg-ink px-5 py-3 text-white"><span>Deleted {gone.name}.</span><button className="font-semibold underline" onClick={() => { restore(gone); setGone(null); }}>Undo</button></div>}
       {ready && !list.length && <div className="card bg-white px-6 py-14 text-center"><p className="text-2xl font-bold">No resumes yet</p><p className="mt-1 text-soft">Create one step by step, or import the resume you have. If you made one while logged in, log in to see it.</p></div>}
-      <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
         {list.map((r) => (
-          <article key={r.id} className="reveal min-w-0">
-            <Link href={`/builder/${r.id}`} aria-label={`Edit ${r.name}`} className="paper tilt block overflow-hidden rounded-md"><ResumeThumb resume={r} /></Link>
-            <div className="mt-3 flex items-start gap-1">
+          <article key={r.id} className="reveal flex min-w-0 items-center gap-4 sm:block">
+            <Link href={`/builder/${r.id}`} aria-label={`Edit ${r.name}`} className="paper tilt block w-28 flex-none overflow-hidden rounded-md sm:w-auto"><ResumeThumb resume={r} /></Link>
+            <div className="min-w-0 flex-1 sm:mt-3 sm:flex sm:items-start sm:gap-1">
               <div className="min-w-0 flex-1"><h2 className="truncate text-lg font-bold">{r.name}</h2><p className="text-[15px] text-soft">Edited {new Date(r.updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</p>{plan?.covered[r.id] && <p className="text-[15px] font-semibold">Download until {day(plan.covered[r.id])}</p>}</div>
-              <Link className="icon-btn" aria-label={`Download ${r.name}`} title="Download" href={`/download/${r.id}`}><Download className="size-[18px]" /></Link>
+              <div className="-ml-2 mt-2 flex flex-none gap-1 sm:ml-0 sm:mt-0"><Link className="icon-btn" aria-label={`Download ${r.name}`} title="Download" href={`/download/${r.id}`}><Download className="size-[18px]" /></Link>
               <Link className="icon-btn" aria-label={`Check ${r.name}`} title="See the score" href={`/builder/${r.id}?tab=score`}><Gauge className="size-[18px]" /></Link>
               <button className="icon-btn" aria-label={`Duplicate ${r.name}`} title="Duplicate" onClick={() => duplicate(r.id)}><Copy className="size-[18px]" /></button>
-              <button className="icon-btn" aria-label={`Delete ${r.name}`} title="Delete" onClick={() => { remove(r.id); setGone(r); }}><Trash2 className="size-[18px]" /></button>
+              <button className="icon-btn" aria-label={`Delete ${r.name}`} title="Delete" onClick={() => { remove(r.id); setGone(r); }}><Trash2 className="size-[18px]" /></button></div>
             </div>
           </article>
         ))}

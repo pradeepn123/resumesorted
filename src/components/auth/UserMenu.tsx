@@ -20,7 +20,7 @@ export function UserMenu() {
     window.addEventListener("pointerdown", off); window.addEventListener("keydown", esc);
     return () => { window.removeEventListener("pointerdown", off); window.removeEventListener("keydown", esc); };
   }, []);
-  if (isPending) return <span className="inline-block h-[38px] w-24" />;
+  if (isPending) return <span className="inline-block h-[38px] w-16 sm:w-24" />;
   if (!data) return <Link className="btn btn-main btn-sm" href="/login">Log in</Link>;
   const item = "block w-full px-4 py-2.5 text-left hover:bg-wash";
   return (

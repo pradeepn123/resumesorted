@@ -30,8 +30,8 @@ export function Start() {
   return (
     <>
       <PageTop title="Choose a template" side={<button className="btn btn-line" onClick={() => setLevel(null)}>Back</button>}>You can change it later without losing anything.</PageTop><PlanNote />
-      <div className="wrap grid pb-20 pt-12 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-        {list.map((t, i) => <button key={t.id} className="group reveal min-w-0 text-left" onClick={() => start(t.id)}><span className="paper tilt block overflow-hidden rounded-md ring-brand group-hover:ring-4"><ResumeThumb resume={{ id: t.id, name: "", updatedAt: 0, design: designFor(t.id), data: DATA[early ? "student" : "sales"] }} /></span><span className="mt-3 block text-lg font-bold">{t.name}{i < 3 && <span className="ml-2 rounded-full bg-[#ffb27a] px-2.5 py-0.5 text-sm font-semibold">Suggested</span>}</span><span className="text-soft">{t.note}</span></button>)}
+      <div className="wrap grid grid-cols-2 gap-x-4 gap-y-10 pb-20 pt-12 sm:gap-x-8 lg:grid-cols-4">
+        {list.map((t, i) => <button key={t.id} className="group reveal min-w-0 self-start text-left" onClick={() => start(t.id)}><span className="paper tilt block overflow-hidden rounded-md ring-brand group-hover:ring-4"><ResumeThumb resume={{ id: t.id, name: "", updatedAt: 0, design: designFor(t.id), data: DATA[early ? "student" : "sales"] }} /></span><span className="mt-3 block text-lg font-bold">{t.name}{i < 3 && <span className="ml-2 rounded-full bg-[#ffb27a] px-2.5 py-0.5 text-sm font-semibold max-sm:ml-0 max-sm:block max-sm:w-fit">Suggested</span>}</span><span className="text-soft max-sm:mt-1 max-sm:block max-sm:text-[15px] max-sm:leading-snug">{t.note}</span></button>)}
       </div>
     </>
   );

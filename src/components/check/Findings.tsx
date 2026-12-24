@@ -59,7 +59,7 @@ function Row({ c, fix, go, pin, picked, show, note }: { c: Check; pin?: number; 
           {c.found && c.found.length > 0 && <Lines found={c.found} fix={fix} />}
           {(go || (pin && show)) && !note && <div className="mt-2.5 flex flex-wrap gap-x-5">
             {pin && show && <button type="button" aria-pressed={on} className="inline-flex items-center gap-1.5 text-[15px] font-semibold underline" onClick={() => show(c.id)}><MapPin className="size-4" aria-hidden />Show on the page</button>}
-            {go && <button type="button" className="inline-flex items-center gap-0.5 text-[15px] font-semibold underline" onClick={() => go(c.target)}>{c.target === "design" ? "See templates" : "Go to this part"}<ChevronRight className="size-4" aria-hidden /></button>}
+            {go && <button type="button" className="tap gap-0.5 text-[15px] font-semibold underline" onClick={() => go(c.target)}>{c.target === "design" ? "See templates" : "Go to this part"}<ChevronRight className="size-4" aria-hidden /></button>}
           </div>}
         </div>
       </div>
