@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { day } from "@/components/builder/Unlock";
+import { day } from "@/components/download/access";
 import { useSession } from "@/lib/auth-client";
 
 export interface Plan { points: number; pass: { left: number; until: number } | null; covered: Record<string, number> }

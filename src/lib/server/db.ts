@@ -8,6 +8,7 @@ export interface DB {
   ai_use: { userId: string; used: number };
   payment: { orderId: string; userId: string | null; plan: string; resumeId: string | null; amount: number; points: Generated<number>; paymentId: string | null; createdAt: string; paidAt: string | null };
   download: { orderId: string; resumeId: string; createdAt: string };
+  fixed_name: { orderId: string; resumeId: string; userId: string; name: string };
   invite: { userId: string; code: string };
   referral: { friendId: string; userId: string; createdAt: string };
   /** Made and changed by Better Auth. Only read here, except that a new login ends the older ones. */
@@ -51,7 +52,7 @@ function connect(): Kysely<DB> {
   });
 }
 // One connection across dev reloads: two would corrupt the local files.
-const g = globalThis as unknown as { __db?: Kysely<DB>; __ready?: Promise<void> };
+const g = globalThis as unknown as { __db?: Kysely<DB>; __ready?: Promise<void>; __for?: string };
 export const db = (g.__db ??= connect());
 
 export async function migrate(authMigrations: () => Promise<void>) {
@@ -70,10 +71,17 @@ export async function migrate(authMigrations: () => Promise<void>) {
   await sql`alter table payment add column if not exists points integer not null default 0`.execute(db);
   // Which resumes a pass has been used for.
   await sql`create table if not exists download ("orderId" text not null references payment("orderId") on delete cascade, "resumeId" text not null, "createdAt" bigint not null, primary key ("orderId", "resumeId"))`.execute(db);
+  // The name on a resume when it was first downloaded. Goes when the account goes.
+  await sql`create table if not exists fixed_name ("orderId" text not null references payment("orderId") on delete cascade, "resumeId" text not null, "userId" text not null references "user"(id) on delete cascade, name text not null, primary key ("orderId", "resumeId"))`.execute(db);
   await sql`create table if not exists invite ("userId" text primary key references "user"(id) on delete cascade, code text not null unique)`.execute(db);
   // Deleting an account takes its points back, so the same person cannot join again and again.
   await sql`create table if not exists referral ("friendId" text primary key references "user"(id) on delete cascade, "userId" text not null references "user"(id) on delete cascade, "createdAt" bigint not null)`.execute(db);
   await sql`create index if not exists referral_user on referral ("userId")`.execute(db);
 }
 /** The local database sets itself up. A hosted one is set up once with `npm run migrate`. */
-export const ready = (run: () => Promise<void>) => (hosted ? Promise.resolve() : (g.__ready ??= migrate(run).catch((e) => { g.__ready = undefined; throw e; })));
+export function ready(run: () => Promise<void>) {
+  if (hosted) return Promise.resolve();
+  // Runs again when the tables above change while the dev server is up. Otherwise a new table would be missing until a restart.
+  if (g.__for !== String(migrate)) { g.__ready = undefined; g.__for = String(migrate); }
+  return (g.__ready ??= migrate(run).catch((e) => { g.__ready = undefined; throw e; }));
+}

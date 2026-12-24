@@ -1,5 +1,5 @@
 "use client";
-import { day } from "@/components/builder/Unlock";
+import { day } from "@/components/download/access";
 import type { Plan } from "./plan";
 import { Check, Copy, Mail, Share2, X } from "lucide-react";
 import Link from "next/link";

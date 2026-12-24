@@ -1,9 +1,10 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type CSSProperties, type ReactNode } from "react";
 import type { Spot } from "@/lib/edit-text";
+import { headOf } from "@/lib/arrange";
 import { photoShape, SIDE_TYPES, type Template } from "@/lib/templates";
 import { dateRange, itemHasContent, itemTitle, prettyUrl, safeUrl, splitLines, splitSkills, type Basics, type Item, type Resume, type Section } from "@/lib/types";
 
-export interface Block { key: string; section: string; keep: boolean; node: ReactNode }
+export interface Block { key: string; section: string; keep: boolean; node: ReactNode; /** What it moves with, when that is not its section. */ part?: string }
 
 /** Off inside small previews, which are often links themselves: HTML does not allow a link in a link. */
 export const LinksOn = createContext(true);
@@ -47,16 +48,18 @@ const Name = ({ b }: { b: Basics }) => (
 );
 const hasPhoto = (r: Resume) => Boolean(r.data.basics.photo) && photoShape(r.design) !== "off";
 // eslint-disable-next-line @next/next/no-img-element
-const Photo = ({ r }: { r: Resume }) => (hasPhoto(r) ? <img className={`rz-photo rz-ph-${photoShape(r.design)}`} src={r.data.basics.photo} alt="" /> : null);
+const Photo = ({ r }: { r: Resume }) => (hasPhoto(r) ? <img data-part="photo" draggable={false} className={`rz-photo rz-ph-${photoShape(r.design)}`} src={r.data.basics.photo} alt="" /> : null);
 
 export function Header({ r, t }: { r: Resume; t: Template }) {
   const b = r.data.basics;
   if (t.header === "sidebar") return null;
+  const h = headOf(r.design), at = hasPhoto(r) ? `${h.photo.x}${h.photo.x === "center" && h.photo.below ? " rz-below" : ""}` : "none", low = Math.max(0, hasPhoto(r) ? h.photo.y : 0, h.text.y);
   return (
-    <header className={`rz-header rz-h-${t.header}`}>
+    <header className={`rz-header rz-h-${t.header}${h.placed ? ` rz-placed rz-at-${at} rz-tx-${h.text.x}` : ""}`} style={h.placed ? { "--py": `${h.photo.y}px`, "--ty": `${h.text.y}px` } as CSSProperties : undefined}>
       <Photo r={r} />
-      <div className="rz-id"><Name b={b} /></div>
-      <div className="rz-contact">{contactList(b, t.icons).map((c, i) => <span key={i}>{c}</span>)}</div>
+      <div className="rz-id" data-part="text"><Name b={b} /></div>
+      <div className="rz-contact" data-part="text">{contactList(b, t.icons).map((c, i) => <span key={i}>{c}</span>)}</div>
+      {h.placed && low > 0 && t.header !== "strip" && <div className="rz-low" style={{ height: low }} />}
     </header>
   );
 }
@@ -106,14 +109,14 @@ function sectionBlocks(s: Section, t: Template, side: boolean): Block[] {
 
 export function buildBlocks(r: Resume, t: Template): { main: Block[]; side: Block[] } {
   const b = r.data.basics, two = t.layout !== "single";
-  const main: Block[] = [], side: Block[] = [];
+  const main: Block[] = [], side: Block[] = [], h = headOf(r.design);
   if (t.header === "sidebar") {
-    main.push({ key: "name", section: "basics", keep: false, node: <div className="rz-h-main"><Name b={b} /></div> });
-    if (hasPhoto(r)) side.push({ key: "photo", section: "basics", keep: false, node: <Photo r={r} /> });
+    main.push({ key: "name", section: "basics", part: "text", keep: false, node: <div className={`rz-h-main rz-al-${h.text.x}`} style={h.text.y ? { paddingTop: h.text.y } : undefined}><Name b={b} /></div> });
+    if (hasPhoto(r)) side.push({ key: "photo", section: "basics", part: "photo", keep: false, node: h.placed && r.design.photoAt ? <div className={`rz-spot rz-spot-${h.photo.x}`} style={{ paddingTop: h.photo.y }}><Photo r={r} /></div> : <Photo r={r} /> });
     const c = contactList(b, t.icons);
     if (c.length) side.push(
-      { key: "contact-t", section: "basics", keep: true, node: <h2 className={`rz-heading rz-hd-side rz-hds-${t.heading}`}><span>Contact</span></h2> },
-      ...c.map((n, i) => ({ key: `contact-${i}`, section: "basics", keep: false, node: <div className="rz-cline">{n}</div> })),
+      { key: "contact-t", section: "basics", part: "contact", keep: true, node: <h2 className={`rz-heading rz-hd-side rz-hds-${t.heading}`}><span>Contact</span></h2> },
+      ...c.map((n, i) => ({ key: `contact-${i}`, section: "basics", part: "contact", keep: false, node: <div className="rz-cline">{n}</div> })),
     );
   }
   for (const s of r.data.sections) (two && SIDE_TYPES.includes(s.type) ? side : main).push(...sectionBlocks(s, t, two && SIDE_TYPES.includes(s.type)));

@@ -19,6 +19,13 @@ export function write(d: ResumeData, s: Spot, value: string): ResumeData {
   return { ...d, sections: d.sections.map((x) => (x.id !== s.section ? x : { ...x, items: x.items.map((i) => (i.id === s.id ? { ...i, [s.key]: put(i[s.key]) } : i)) })) };
 }
 
+/** Puts a section in front of another, or last when there is none. */
+export function moveBefore(d: ResumeData, id: string, before: string | null): ResumeData {
+  const moved = d.sections.find((s) => s.id === id), rest = d.sections.filter((s) => s.id !== id), at = before ? rest.findIndex((s) => s.id === before) : rest.length;
+  if (!moved || at < 0) return d;
+  return { ...d, sections: [...rest.slice(0, at), moved, ...rest.slice(at)] };
+}
+
 /** Swaps a section with the next one that shows in the same column. Undefined when there is none. */
 export function shift(d: ResumeData, id: string, by: 1 | -1, twoColumns: boolean): ResumeData | undefined {
   const from = d.sections.findIndex((s) => s.id === id), side = (n: number) => twoColumns && SIDE_TYPES.includes(d.sections[n].type);

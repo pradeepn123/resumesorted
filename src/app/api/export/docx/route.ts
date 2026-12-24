@@ -1,6 +1,6 @@
 import { toDocx } from "@/lib/docx-export";
 import { resumeSchema } from "@/lib/schema";
-import { access, take } from "@/lib/server/pay";
+import { access, take, WRONG_NAME } from "@/lib/server/pay";
 import { deny, sameOrigin, userFrom } from "@/lib/server/session";
 /** Made on the server so the paid check cannot be skipped in the browser. */
 export async function POST(req: Request) {
@@ -16,6 +16,7 @@ export async function POST(req: Request) {
   if (!(await access(user.id, r.data.id)).unlocked) return unpaid();
   // Made first, so a file that fails is not counted.
   const file = await toDocx(r.data);
-  if (!(await take(user.id, r.data.id))) return unpaid();
+  const got = await take(user.id, r.data.id, r.data.data.basics.name);
+  if (got !== "ok") return got === "name" ? deny(WRONG_NAME, 409) : unpaid();
   return new Response(file, { headers: { "content-type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document" } });
 }

@@ -83,11 +83,12 @@ export function Items({ s, set, job, openFirst }: { s: Section; set: (items: Ite
   );
 }
 
-export function BasicsForm({ b, setB }: { b: Basics; setB: (k: keyof Basics) => (v: string) => void }) {
+export function BasicsForm({ b, setB, fixedName }: { b: Basics; setB: (k: keyof Basics) => (v: string) => void; fixedName?: string | null }) {
   return (
     <div className="grid grid-cols-2 gap-3">
       <Field label="Full name" value={b.name} onChange={setB("name")} autoComplete="name" />
       <Field label="Job title" value={b.title} onChange={setB("title")} autoComplete="organization-title" />
+      {fixedName && <p className="col-span-2 -mt-1 text-sm text-soft">You downloaded this resume as {fixedName}. Small corrections to the name are fine, but not another person's name.</p>}
       <Field label="Email" type="email" value={b.email} onChange={setB("email")} autoComplete="email" />
       <Field label="Phone" type="tel" value={b.phone} onChange={setB("phone")} autoComplete="tel" />
       <Field label="City and country" value={b.location} onChange={setB("location")} />
@@ -142,7 +143,7 @@ export function partState(d: ResumeData, id: string, example: Set<string>): Part
 const Dot = ({ state }: { state: PartState }) => <span className={`grid size-9 flex-none place-items-center rounded-full ${state === "done" ? "pop bg-lime" : state === "example" ? "bg-peach" : "border-2 border-dashed border-ink/25"}`} aria-hidden>{state === "done" ? <Check className="size-[18px]" strokeWidth={3} /> : state === "example" ? <Pencil className="size-4" /> : null}</span>;
 const NOTE = { done: "Filled in", example: "Example text, replace it", empty: "Nothing here yet" };
 
-export function ContentPanel({ data, edit, open, setOpen, example, tips, finish }: { data: ResumeData; edit: Edit; open: string; setOpen: (id: string) => void; example: Set<string>; tips: Tip[]; finish: () => void }) {
+export function ContentPanel({ data, edit, open, setOpen, example, tips, finish, fixedName }: { data: ResumeData; edit: Edit; open: string; setOpen: (id: string) => void; example: Set<string>; tips: Tip[]; finish: () => void; fixedName: string | null }) {
   const setB = (k: keyof Basics) => (v: string) => edit((d) => ({ ...d, basics: { ...d.basics, [k]: v } }));
   const setS = (id: string, p: Partial<Section>) => edit((d) => ({ ...d, sections: d.sections.map((s) => (s.id === id ? { ...s, ...p } : s)) }));
   const dnd = useSort(data.sections, (sections) => edit((d) => ({ ...d, sections })));
@@ -158,7 +159,7 @@ export function ContentPanel({ data, edit, open, setOpen, example, tips, finish 
           <p className="mb-5 mt-1.5 leading-snug text-soft">{s ? HELP[s.type] : "Name, email and phone matter most. The rest is optional."}</p>
           {example.has(open) && <ExampleNote edit={edit} data={data} ids={[open]} />}
           {!example.has(open) && <Tips tips={tips} />}
-          {s ? <Items key={s.id} job={data.basics.title} s={s} set={(items) => setS(s.id, { items })} /> : <BasicsForm b={data.basics} setB={setB} />}
+          {s ? <Items key={s.id} job={data.basics.title} s={s} set={(items) => setS(s.id, { items })} /> : <BasicsForm b={data.basics} setB={setB} fixedName={fixedName} />}
           {s && <details className="mt-5"><summary className="cursor-pointer font-medium text-soft">Rename, hide or delete this section</summary>
             <div className="mt-3 grid gap-3"><Field wide label="Section heading" value={s.title} onChange={(title) => setS(s.id, { title })} />
               <div className="flex flex-wrap gap-2"><button type="button" className="btn btn-line btn-sm" onClick={() => setS(s.id, { visible: !s.visible })}>{s.visible ? "Hide from resume" : "Show on resume"}</button><button type="button" className="btn btn-sm text-danger hover:bg-[#fbe6e4]" onClick={() => { edit((d) => ({ ...d, sections: d.sections.filter((x) => x.id !== s.id) })); setOpen(""); }}>Delete section</button></div></div></details>}

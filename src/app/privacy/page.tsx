@@ -4,7 +4,7 @@ import { SITE } from "@/lib/site";
 export const metadata: Metadata = { title: "Privacy policy" };
 // Describes what the code does today. Have a lawyer review it, and update it when you add analytics or AI.
 export default function Page() { return <Legal title="Privacy policy" parts={[
-  ["What we keep", "If you create an account: your name, your email, a scrambled form of your password that cannot be read back, and the resumes you save. We also keep a record of where you are logged in, including the IP address and browser type, to keep the account secure."],
+  ["What we keep", "If you create an account: your name, your email, a scrambled form of your password that cannot be read back, the resumes you save, and the name on a resume when you first download it. If you log in with Google, Google gives us your name, email and profile picture instead of a password. We also keep a record of where you are logged in, including the IP address and browser type, to keep the account secure."],
   ["Without an account", "Your resumes stay in your own browser and are not saved by us."],
   ["Files you import or check", "A file is read in memory to pull out the text, then dropped. We do not keep it. The result of a check stays in your browser tab until you close it."],
   ["AI writing", "When you press an AI button, the resume text it needs, any job ad you pasted and your request are sent to Groq, a company in the United States that runs the AI for us. Its terms do not allow it to train AI on your text, and it may keep a copy for up to 30 days to keep its service safe. We leave out your contact details, except in a first draft, where we send exactly what you typed. Nothing is sent if you do not use it."],

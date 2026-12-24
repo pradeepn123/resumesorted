@@ -9,6 +9,10 @@ import { joined } from "./rewards";
 const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, NODE_ENV } = process.env;
 export const googleReady = Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
 
+/** "setup" shows the button while developing, with a note that the keys are missing. Never on a live site. */
+export type GoogleState = "on" | "setup" | "off";
+export const googleState: GoogleState = googleReady ? "on" : NODE_ENV === "production" ? "off" : "setup";
+
 /** Render tells the site its own address; set BETTER_AUTH_URL once you have your own domain. */
 export const siteUrl = process.env.BETTER_AUTH_URL || process.env.RENDER_EXTERNAL_URL;
 

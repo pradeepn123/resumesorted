@@ -67,12 +67,23 @@ test("order, confirmation and webhook unlock only what was bought", async () => 
   assert.equal((await pay.access(b.id, `b${no}`)).pass!.left, 0);
   assert.equal((await order(req(b, { plan: "single", resumeId: "b0" }))).status, got[0] === 200 ? 409 : 200);
 
+  // The first download fixes the name. Another person's name is refused for PDF and Word, on the server.
+  const paidOne = `b${yes}`, asName = (name: string) => ({ ...doc, id: paidOne, data: { ...doc.data, basics: { ...doc.data.basics, name } } }), pdf = async (name?: unknown) => (await download(req(b, { resumeId: paidOne, name }))).status;
+  assert.equal(await pdf(doc.data.basics.name), 200); assert.equal((await pay.access(b.id, paidOne)).name, null, "an example name is not fixed");
+  assert.equal(await pdf("Rahul Shrama"), 200); assert.equal((await pay.access(b.id, paidOne)).name, "Rahul Shrama");
+  assert.equal(await pdf("Rahul Sharma"), 200, "a spelling correction"); assert.equal((await docx(req(b, asName("Rahul Sharma")))).status, 200);
+  assert.equal(await pdf("Vikram Singh"), 409); assert.equal((await docx(req(b, asName("Vikram Singh")))).status, 409); assert.equal(await pdf(), 409); assert.equal(await pdf({ a: 1 }), 409);
+  assert.equal((await pay.access(b.id, paidOne)).name, "Rahul Shrama", "corrections do not move the fixed name");
+  // This account logged in again above, which ended its first login.
+  const back = await auth.api.signInEmail({ body: { email: "a@example.com", password: "password 1" }, asResponse: true }), a2 = { cookie: back.headers.getSetCookie().map((x) => x.split(";")[0]).join("; ") };
+  assert.equal((await docx(req(a2, { ...doc, data: asName("Asha Rao").data }))).status, 200); assert.equal((await docx(req(a2, { ...doc, data: asName("Vikram Singh").data }))).status, 409, "the same for one resume");
+
   // One device at a time: a new login ends the older one, only for that account. Accounts never see each other's resumes.
   const mine = (await import("../src/app/api/resumes/route")).GET, see = (who: { cookie: string }) => mine(new Request("http://localhost/x", { headers: { cookie: who.cookie } }));
   const login = async () => { const r = await auth.api.signInEmail({ body: { email: "b@example.com", password: "password 1" }, asResponse: true }); return { cookie: r.headers.getSetCookie().map((x) => x.split(";")[0]).join("; ") }; };
   assert.equal((await see(b)).status, 200); const newer = await login();
   assert.equal((await see(b)).status, 401, "the first device is logged out"); assert.equal((await download(req(b, { resumeId: `b${yes}` }))).status, 401);
-  assert.equal((await see(newer)).status, 200); assert.equal((await download(req(newer, { resumeId: `b${yes}` }))).status, 200, "the plan moves with the login");
+  assert.equal((await see(newer)).status, 200); assert.equal((await download(req(newer, { resumeId: `b${yes}`, name: "Rahul Sharma" }))).status, 200, "the plan moves with the login");
   const other = await see(c); assert.equal(other.status, 200, "someone else stays logged in"); assert.deepEqual((await other.json()).resumes, []);
 
   await db.deleteFrom("user" as "resume").where("id", "=", c.id).execute();

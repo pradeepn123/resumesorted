@@ -34,6 +34,7 @@ export interface ResumeData { basics: Basics; sections: Section[] }
 
 export type FontId = "sans" | "modern" | "geometric" | "humanist" | "serif" | "elegant" | "mono";
 export type PhotoShape = "circle" | "rounded" | "square" | "off";
+export type Align = "left" | "center" | "right";
 export interface Design {
   template: string;
   accent: string;
@@ -44,6 +45,11 @@ export interface Design {
   spacing: number;
   /** Left out until chosen: then the template decides. */
   photo?: PhotoShape;
+  /** Where the photo and the name were moved to. Left out until moved: then the template decides. */
+  photoAt?: { x: Align; y: number; below?: boolean };
+  textAt?: { x: Align; y: number };
+  /** Left, centre or right for the text of a section, by its id. */
+  align?: Record<string, Align>;
 }
 export interface Resume { id: string; name: string; updatedAt: number; design: Design; data: ResumeData }
 

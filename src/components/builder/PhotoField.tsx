@@ -38,7 +38,7 @@ export function PhotoField({ value, onChange }: { value: string; onChange: (v: s
         <div className="min-w-0"><p className="font-semibold">{example ? "This is an example photo" : value ? "Your photo" : "Add your photo"}</p><p className="text-[15px] leading-snug text-soft">{value && !example ? "Works in every template." : "Optional. Drop a JPG or PNG here, or choose one."}</p>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2"><button type="button" className="btn btn-main btn-sm" onClick={() => ref.current?.click()}>{value && !example ? "Change photo" : "Upload photo"}</button>{value && <button type="button" className="font-medium underline" onClick={() => { onChange(""); setImg(null); }}>Remove</button>}</div></div>
       </div>
-      {img && value && !example && <div className="mt-3 border-t border-line pt-2"><Slide label="Zoom" min={1} max={3} value={crop.zoom} set={(zoom) => move({ zoom })} /><Slide label="Left, right" value={crop.x} set={(x) => move({ x })} /><Slide label="Up, down" value={crop.y} set={(y) => move({ y })} /></div>}
+      {img && value && !example && <div className="mt-3 border-t border-line pt-2"><p className="text-sm text-soft">Which part of the picture shows</p><Slide label="Zoom" min={1} max={3} value={crop.zoom} set={(zoom) => move({ zoom })} /><Slide label="Left, right" value={crop.x} set={(x) => move({ x })} /><Slide label="Up, down" value={crop.y} set={(y) => move({ y })} /></div>}
       <input ref={ref} type="file" accept="image/*" aria-label="Photo file" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) load(f); }} />
       {error && <p role="alert" className="mt-2 text-danger">{error}</p>}
     </div>

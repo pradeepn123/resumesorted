@@ -81,7 +81,7 @@ function Steps({ resume }: { resume: Resume }) {
   };
   /** Clicking a part of the page opens the step that fills it. */
   const go = (target: string) => { const t = target === "basics" ? target : data.sections.find((s) => s.id === target)?.type ?? "", i = order.indexOf(t); to(i < 0 ? order.length - 1 : i); };
-  const flip = (by: number) => { const i = TEMPLATES.findIndex((t) => t.id === design.template), t = TEMPLATES[(i + by + TEMPLATES.length) % TEMPLATES.length]; setDesign(id, { ...designFor(t.id), photo: design.photo }); };
+  const flip = (by: number) => { const i = TEMPLATES.findIndex((t) => t.id === design.template), t = TEMPLATES[(i + by + TEMPLATES.length) % TEMPLATES.length]; setDesign(id, { ...designFor(t.id), photo: design.photo, photoAt: undefined, textAt: undefined }); };
   const setItems = (sid: string) => (items: ResumeData["sections"][number]["items"]) => upd((d) => ({ ...d, sections: d.sections.map((s) => (s.id === sid ? { ...s, items } : s)) }));
   const [title, note] = step === "basics" ? ["How can employers reach you?", "Name, email and phone matter most. The rest is optional."] : step === "extras" ? ["Anything else to add?", "Add what helps for this job and skip the rest."] : HELP[step as SectionType] ?? ["", ""];
   const last = n === order.length - 1, t = getTemplate(design.template);
@@ -120,7 +120,7 @@ function Steps({ resume }: { resume: Resume }) {
               <div className="flex items-center gap-2" role="group" aria-label="Colour">{t.swatches.map((c) => <button key={c} className="swatch !size-7" style={{ background: c }} aria-label={`Colour ${c}`} aria-pressed={c === design.accent} onClick={() => setDesign(id, { accent: c })} />)}</div>
               <span className="text-[15px] text-soft">{count === 1 ? "1 page" : `${count} pages`}</span>
             </div>
-            <div ref={desk} className="min-h-0 flex-1 overflow-auto px-3 pb-10 pt-6"><Canvas resume={resume} pages={render(part || undefined)} scale={fit} edit={clear} go={go} /></div>
+            <div ref={desk} className="min-h-0 flex-1 overflow-auto px-3 pb-10 pt-6"><Canvas resume={resume} pages={render(part || undefined)} scale={fit} set={(d) => setDesign(id, d)} edit={clear} go={go} /></div>
           </section>
         </div>
         <div className="flex flex-none items-center justify-between gap-2 border-t border-line bg-white px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 sm:px-6">

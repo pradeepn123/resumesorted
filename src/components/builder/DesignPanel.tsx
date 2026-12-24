@@ -4,6 +4,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { ResumeThumb } from "@/components/resume/ResumePages";
 import { designFor, FONTS, getTemplate, PHOTO_SHAPES, photoShape, STYLES, TEMPLATES, type Style } from "@/lib/templates";
 import type { Design, FontId, PhotoShape, Resume } from "@/lib/types";
+import { ArrangePanel, type Tools } from "./Arrange";
 import { PhotoField } from "./PhotoField";
 
 const Range = ({ label, value, min, max, set }: { label: string; value: number; min: number; max: number; set: (n: number) => void }) => (
@@ -14,13 +15,13 @@ const H = ({ children }: { children: string }) => <h3 className="font-head mb-3 
 
 export function TemplatePanel({ resume, set }: Props) {
   const { design } = resume, [style, setStyle] = useState<Style | "All">("All"), late = useDeferredValue(resume);
-  const thumbs = useMemo(() => TEMPLATES.filter((x) => style === "All" || x.styles.includes(style)).map((x) => ({ x, r: { ...late, design: x.id === late.design.template ? late.design : { ...designFor(x.id), photo: late.design.photo } } })), [late, style]);
+  const thumbs = useMemo(() => TEMPLATES.filter((x) => style === "All" || x.styles.includes(style)).map((x) => ({ x, r: { ...late, design: x.id === late.design.template ? late.design : { ...designFor(x.id), photo: late.design.photo, align: late.design.align } } })), [late, style]);
   return (
     <>
       <div className="mb-5 flex flex-wrap gap-1.5" role="group" aria-label="Kind of template">{(["All", ...STYLES] as const).map((s) => <button key={s} aria-pressed={style === s} onClick={() => setStyle(s)} className={`min-h-10 rounded-full px-3.5 text-[15px] font-medium transition-colors ${style === s ? "bg-ink text-white" : "bg-white hover:bg-sand"}`}>{s}</button>)}</div>
       <div className="grid grid-cols-2 gap-x-4 gap-y-5">
         {thumbs.map(({ x, r }) => { const on = x.id === design.template; return (
-          <button key={x.id} data-template={x.id} aria-pressed={on} className="group min-w-0 text-left" onClick={() => !on && set({ ...designFor(x.id), photo: design.photo })}>
+          <button key={x.id} data-template={x.id} aria-pressed={on} className="group min-w-0 text-left" onClick={() => !on && set({ ...designFor(x.id), photo: design.photo, photoAt: undefined, textAt: undefined })}>
             <span className={`relative block overflow-hidden rounded-xl transition duration-300 ${on ? "ring-[3px] ring-ink" : "ring-1 ring-ink/10 group-hover:-translate-y-1 group-hover:shadow-xl"}`}><ResumeThumb resume={r} />{on && <span className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-lime text-ink"><Check className="size-4" strokeWidth={3} aria-hidden /></span>}</span>
             <span className="mt-2 block font-semibold">{x.name}</span><span className="block text-sm text-soft">{x.ats ? "One column" : "Two columns"}</span>
           </button>
@@ -29,7 +30,7 @@ export function TemplatePanel({ resume, set }: Props) {
     </>
   );
 }
-export function StylePanel({ resume, set, setPhoto }: Props & { setPhoto: (v: string) => void }) {
+export function StylePanel({ resume, set, edit, setPhoto }: Tools & { setPhoto: (v: string) => void }) {
   const { design } = resume, t = getTemplate(design.template), box = "card bg-white p-5";
   return (
     <div className="space-y-4">
@@ -37,6 +38,7 @@ export function StylePanel({ resume, set, setPhoto }: Props & { setPhoto: (v: st
         <PhotoField value={resume.data.basics.photo} onChange={setPhoto} />
         {resume.data.basics.photo && <div className="mt-3 grid grid-cols-4 gap-2" role="group" aria-label="Photo shape">{(Object.keys(PHOTO_SHAPES) as PhotoShape[]).map((k) => <button key={k} aria-pressed={photoShape(design) === k} onClick={() => set({ photo: k })} className={`flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-xl border-[1.5px] text-sm font-medium ${photoShape(design) === k ? "border-ink bg-wash" : "border-line hover:border-ink"}`}><span className={`size-7 ${k === "off" ? "rounded-md border-2 border-dashed border-soft" : `bg-ink ${k === "circle" ? "rounded-full" : k === "rounded" ? "rounded-lg" : ""}`}`} aria-hidden />{PHOTO_SHAPES[k]}</button>)}</div>}
       </section>
+      <section className={box}><H>Position</H><ArrangePanel resume={resume} set={set} edit={edit} /></section>
       <section className={box}><H>Colour</H>
         <div className="flex flex-wrap items-center gap-3">
           {t.swatches.map((c) => <button key={c} className="swatch !size-11" style={{ background: c }} aria-label={`Colour ${c}`} aria-pressed={c === design.accent} onClick={() => set({ accent: c })} />)}

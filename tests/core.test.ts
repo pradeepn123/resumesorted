@@ -13,13 +13,15 @@ import { readDate } from "../src/components/builder/DateField";
 import { safeNext } from "../src/lib/auth-client";
 import { resumeSchema } from "../src/lib/schema";
 import { planSync } from "../src/lib/sync-plan";
+import { isRealName, sameName } from "../src/lib/names";
+import { alignOf, dropAt, nudge, setAlign } from "../src/lib/arrange";
 import { accessTo, lasts, PLANS } from "../src/lib/plans";
 import { isCode, priceWith, rupees } from "../src/lib/rewards";
 import { claim } from "../src/lib/server/db";
 import { signed } from "../src/lib/server/pay";
 import { blankResume, cleared, developerSample, exampleParts, leftovers, untouched } from "../src/lib/sample";
 import { designFor, FONTS, TEMPLATES } from "../src/lib/templates";
-import { shift, write } from "../src/lib/edit-text";
+import { moveBefore, shift, write } from "../src/lib/edit-text";
 import { useResumes } from "../src/lib/store";
 import { safeUrl } from "../src/lib/types";
 
@@ -200,4 +202,24 @@ test("clearing example text keeps what the person wrote", () => {
   const one = cleared(d, [jobs.id]); assert.equal(one.sections.find((s) => s.id === jobs.id)!.items.length, 1); assert.equal(one.basics.github, d.basics.github, "other parts stay");
   const all = cleared(d); assert.equal(all.basics.name, "Priya Nair"); assert.equal(all.basics.title, "Tester"); assert.equal(all.basics.linkedin, ""); assert.equal(all.basics.photo, "");
   assert.equal(all.sections.find((s) => s.id === jobs.id)!.items[0].title, "Tester"); assert.equal(untouched(all).size, 0);
+});
+
+test("a fixed name takes small corrections but not another person", () => {
+  for (const [a, b] of [["Rahul Sharma", "Rahul Sharma"], ["Rahul Sharma", "RAHUL  SHARMA."], ["Rahul Sharma", "Sharma, Rahul"], ["Rahul Shrama", "Rahul Sharma"], ["Rahul Sharma", "Rahul Kumar Sharma"], ["Rahul Kumar Sharma", "Rahul Sharma"], ["Priya", "Priya Nair"], ["José Núñez", "Jose Nunez"], ["प्रिया शर्मा", "प्रिया शर्मा"], ["", "Anyone"]])
+    assert.ok(sameName(a, b), `${a} -> ${b}`);
+  for (const [a, b] of [["Rahul Sharma", "Vikram Singh"], ["Rahul Sharma", "Neha Sharma"], ["Rahul Sharma", "Rahul Verma"], ["Rahul Sharma", "Rahul"], ["Rahul Sharma", ""], ["Priya", "Neha"], ["प्रिया शर्मा", "नेहा वर्मा"]])
+    assert.ok(!sameName(a, b), `${a} -> ${b}`);
+  assert.ok(isRealName("Rahul Sharma")); assert.ok(!isRealName("  ")); assert.ok(!isRealName(developerSample().basics.name), "an example name is never fixed");
+});
+
+test("the photo, name and sections can be moved, saved and exported", async () => {
+  const d = designFor("horizon"); assert.equal(alignOf(d, "photo"), "left");
+  const mid = { ...d, ...setAlign(d, "photo", "center") }; assert.equal(alignOf(mid, "text"), "center", "the name joins a centred photo");
+  const below = { ...mid, ...nudge(mid, "photo", 8, true) }; assert.ok(below.photoAt!.below, "stacked, they trade places"); assert.equal(nudge(below, "photo", 8, true), undefined); assert.ok(!{ ...below, ...nudge(below, "text", 8, true) }.photoAt!.below);
+  assert.equal(nudge(d, "photo", 500, true)!.photoAt!.y, 24, "stays inside the header"); assert.equal(nudge({ ...d, ...nudge(d, "photo", 500, true) }, "photo", 8, true), undefined);
+  assert.deepEqual(dropAt(designFor("ledger"), "photo", "right", 12.4, true).photoAt, { x: "right", y: 12 });
+  const data = developerSample(), [a, b, c] = data.sections.map((s) => s.id);
+  assert.deepEqual(moveBefore(data, c, a).sections.slice(0, 3).map((s) => s.id), [c, a, b]); assert.equal(moveBefore(data, a, null).sections.at(-1)!.id, a); assert.equal(moveBefore(data, a, "gone"), data);
+  const r = { id: "r", name: "x", updatedAt: 1, data, design: { ...below, ...setAlign(below, a, "right") } }, saved = resumeSchema.parse(JSON.parse(JSON.stringify(r)));
+  assert.deepEqual(saved.design, r.design, "nothing is lost when saving"); assert.ok(!resumeSchema.safeParse({ ...r, design: { ...d, align: { [a]: "up" } } }).success); assert.ok((await toDocx(saved)).size > 2000);
 });

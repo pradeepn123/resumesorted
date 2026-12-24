@@ -4,6 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { authClient, safeNext, useSession } from "@/lib/auth-client";
 import { REWARDS } from "@/lib/rewards";
+import type { GoogleState } from "@/lib/server/auth";
+import { GoogleButton, googleError } from "./GoogleButton";
 
 export type Mode = "login" | "signup" | "forgot" | "reset";
 const COPY: Record<Mode, { title: string; note: string; button: string }> = {
@@ -15,9 +17,9 @@ const COPY: Record<Mode, { title: string; note: string; button: string }> = {
 const Input = ({ label, name, type = "text", auto, hint, min }: { label: string; name: string; type?: string; auto: string; hint?: string; min?: number }) => (
   <div><label className="label" htmlFor={name}>{label}</label><input id={name} name={name} type={type} required minLength={min} maxLength={type === "password" ? 128 : 200} autoComplete={auto} aria-describedby={hint && `${name}-h`} className="field !py-3" />{hint && <p id={`${name}-h`} className="mt-1 text-sm text-soft">{hint}</p>}</div>
 );
-export function AuthForm({ mode, google, mail, invited }: { mode: Mode; google: boolean; mail: boolean; invited?: boolean }) {
+export function AuthForm({ mode, google, mail, invited }: { mode: Mode; google: GoogleState; mail: boolean; invited?: boolean }) {
   const q = useSearchParams(), next = safeNext(q.get("next")), token = q.get("token") ?? "";
-  const [busy, setBusy] = useState(false), [error, setError] = useState(q.get("error") ? "That link has expired or was already used. Ask for a new one." : ""), [done, setDone] = useState<ReactNode>(null);
+  const [busy, setBusy] = useState(false), [error, setError] = useState(q.get("google") ? googleError(q.get("error")) : q.get("error") ? "That link has expired or was already used. Ask for a new one." : ""), [done, setDone] = useState<ReactNode>(null);
   const keep = q.get("next") ? `?next=${encodeURIComponent(next)}` : "";
   const c = COPY[mode], { data: session } = useSession(), inAlready = Boolean(session) && (mode === "login" || mode === "signup");
   // Someone who is logged in has nothing to do here.
@@ -52,7 +54,7 @@ export function AuthForm({ mode, google, mail, invited }: { mode: Mode; google: 
       {invited && !done && <p className="mb-6 rounded-2xl bg-lime px-4 py-3 font-medium">A friend invited you. You get {REWARDS.welcome}% off a download when you join.</p>}
       {done ? <p role="status" className="rounded-xl bg-[#e4f8e8] px-4 py-3">{done}</p> : mode === "reset" && !token ? <p className="rounded-xl bg-[#fbe6e4] px-4 py-3 text-danger">{error || "This page needs the link from your email."} <Link className="font-semibold underline" href="/forgot-password">Get a new link</Link></p> : (
         <>
-          {google && (mode === "login" || mode === "signup") && <button className="btn btn-line mb-5 w-full" onClick={() => authClient.signIn.social({ provider: "google", callbackURL: next })}>Continue with Google</button>}
+          {google !== "off" && (mode === "login" || mode === "signup") && <><GoogleButton state={google} next={next} /><p className="my-5 flex items-center gap-3 text-sm text-soft before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">or use your email</p></>}
           <form className="space-y-4" onSubmit={submit}>
             {mode === "signup" && <Input label="Full name" name="name" auto="name" />}
             {mode !== "reset" && <Input label="Email" name="email" type="email" auto="email" />}

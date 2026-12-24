@@ -24,7 +24,7 @@ const pageStyle = (r: Resume) => ({
 
 function Page({ r, main, side, first, active }: { r: Resume; main: Block[]; side: Block[]; first: boolean; active?: string }) {
   const t = getTemplate(r.design.template);
-  const col = (bs: Block[]) => bs.map((b) => <div key={b.key} data-section={b.section} className={active === b.section ? "rz-active" : undefined}>{b.node}</div>);
+  const col = (bs: Block[]) => bs.map((b) => <div key={b.key} data-section={b.section} data-part={b.part ?? b.section} className={[active === b.section && "rz-active", r.design.align?.[b.part ?? b.section] && `rz-al-${r.design.align[b.part ?? b.section]}`].filter(Boolean).join(" ") || undefined}>{b.node}</div>);
   const sideEl = t.layout !== "single" && <div className={`rz-side rz-side-${t.side}`}>{col(side)}</div>;
   return (
     <div className={`rz rz-page rz-t-${t.id} rz-${t.layout} rz-f-${r.design.font}${FILLED.includes(t.header) ? " rz-filled" : ""}`} style={pageStyle(r)}>
