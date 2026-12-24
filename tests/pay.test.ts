@@ -27,7 +27,7 @@ test("order, confirmation and webhook unlock only what was bought", async () => 
   assert.equal((await order(req(a, { plan: "toString", resumeId: "r1" }))).status, 400);
   assert.equal((await order(req(b, { plan: "single", resumeId: "r1" }))).status, 409);
   const { orderId } = await (await order(req(a, { plan: "single", resumeId: "r1", amount: 1 }))).json();
-  assert.equal(sent!.amount, 2900);
+  assert.equal(sent!.amount, 9900);
   assert.equal((await pay.access(a.id, "r1")).unlocked, false);
   assert.equal((await verify(req(a, { orderId, paymentId: "p1", signature: hmac("wrong", `${orderId}|p1`) }))).status, 400);
   assert.equal((await verify(req(b, { orderId, paymentId: "p1", signature: hmac("sec", `${orderId}|p1`) }))).status, 404);
@@ -52,16 +52,16 @@ test("order, confirmation and webhook unlock only what was bought", async () => 
   await auth.api.signInEmail({ body: { email: "a@example.com", password: "password 1" }, headers: new Headers({ cookie: `resumesorted-invite=${code}` }), asResponse: true });
   assert.equal(await points(b.id), 2); assert.equal(await points(c.id), 2); assert.equal((await wallet(b.id)).friends, 1);
   await db.insertInto("resume").values({ userId: b.id, id: "b0", body: "{}" as never, updatedAt: "1" }).execute();
-  const full = await (await order(req(b, { plan: "pass", resumeId: "b0", usePoints: false }))).json(); assert.equal(full.amount, 9900);
-  const less = await (await order(req(b, { plan: "pass", resumeId: "b0", points: 90 }))).json(); assert.equal(sent!.amount, 9702);
+  const full = await (await order(req(b, { plan: "pass", resumeId: "b0", usePoints: false }))).json(); assert.equal(full.amount, 24000);
+  const less = await (await order(req(b, { plan: "pass", resumeId: "b0", points: 90 }))).json(); assert.equal(sent!.amount, 23520);
   assert.equal(await points(b.id), 2, "an unpaid order uses nothing");
   assert.equal((await verify(req(b, { orderId: less.orderId, paymentId: "p3", signature: hmac("sec", `${less.orderId}|p3`) }))).status, 200);
   assert.equal(await points(b.id), 0); assert.equal((await wallet(b.id)).spent, 2);
 
-  // The pass covers 20 different resumes, even when many are asked for at once.
+  // The pass covers 5 different resumes, even when many are asked for at once.
   const download = (await import("../src/app/api/pay/download/route")).POST;
   const got = await Promise.all(Array.from({ length: 24 }, (_, i) => download(req(b, { resumeId: `b${i}` })).then((r) => r.status)));
-  assert.equal(got.filter((x) => x === 200).length, 20); assert.equal(got.filter((x) => x === 402).length, 4);
+  assert.equal(got.filter((x) => x === 200).length, 5); assert.equal(got.filter((x) => x === 402).length, 19);
   const yes = got.indexOf(200), no = got.indexOf(402);
   assert.equal((await download(req(b, { resumeId: `b${yes}` }))).status, 200, "again is free"); assert.equal((await docx(req(b, { ...doc, id: `b${no}` }))).status, 402);
   assert.equal((await pay.access(b.id, `b${no}`)).pass!.left, 0);

@@ -221,8 +221,8 @@
 /* Editing on the page */
 .rz-canvas [data-section] { cursor: pointer; }
 .rz-edit { cursor: text; border-radius: 3px; outline: 0 solid transparent; }
-.rz-edit:hover { background: #d8f24f66; box-shadow: 0 0 0 3px #d8f24f66; }
-.rz-edit:focus { background: #fffef2; color: #151512; box-shadow: 0 0 0 4px #fffef2, 0 0 0 6px #151512; }
+.rz-edit:hover { background: #ffb27a66; box-shadow: 0 0 0 3px #ffb27a66; }
+.rz-edit:focus { background: #fffef2; color: #0c1230; box-shadow: 0 0 0 4px #fffef2, 0 0 0 6px #0c1230; }
 
 #print-root { display: none; }
 @page { size: A4; margin: 0; }

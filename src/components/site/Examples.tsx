@@ -1,22 +1,18 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { ResumeThumb } from "@/components/resume/ResumePages";
+import { SAMPLE_DATA } from "@/lib/sample";
 import { SAMPLES, useResumes } from "@/lib/store";
 import { designFor } from "@/lib/templates";
-const LIST = [["teacher", "metro", "bg-lilac"], ["nurse", "harbour", "bg-mint"], ["sales", "studio", "bg-peach"], ["accountant", "summit", "bg-peach"], ["student", "orbit", "bg-lilac"], ["developer", "signal", "bg-mint"]] as const;
+import { TemplateCard } from "./TemplateCard";
+
+const LIST = ([["teacher", "metro"], ["nurse", "harbour"], ["sales", "studio"], ["accountant", "summit"], ["student", "orbit"], ["developer", "signal"]] as const).map(([who, template]) => ({ who, template, resume: { id: who, name: "", updatedAt: 0, design: designFor(template), data: SAMPLE_DATA[who] } }));
 export function Examples() {
   const router = useRouter(), create = useResumes((s) => s.create);
   return (
-    <div className="grid gap-4 md:grid-cols-3 lg:gap-5">
-      {LIST.map(([k, template, tint]) => {
-        const d = SAMPLES[k](), b = d.basics;
-        return (
-          <article key={k} className={`card reveal group flex flex-col overflow-hidden ${tint}`}>
-            <div className="p-7 pb-5"><h3 className="font-head text-[28px] font-semibold leading-tight tracking-[-.02em]">{b.title}</h3><p className="mt-1 text-[15px]">{b.name}, example</p>
-              <button className="btn btn-sm mt-5 bg-white hover:bg-ink hover:text-white" onClick={() => router.push(`/builder/${create({ data: d, template, name: `${b.title} resume` })}`)}>Start from this example</button></div>
-            <div className="mt-auto h-[270px] px-7"><div className="paper overflow-hidden rounded-t-lg transition-transform duration-500 ease-out group-hover:-translate-y-3"><ResumeThumb resume={{ id: k, name: "", updatedAt: 0, design: designFor(template), data: d }} /></div></div>
-          </article>
-        );
+    <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-8 sm:gap-y-14 lg:grid-cols-3">
+      {LIST.map(({ who, template, resume }) => {
+        const job = resume.data.basics.title;
+        return <TemplateCard key={who} resume={resume} name={job} action="Use example" onUse={() => router.push(`/builder/${create({ data: SAMPLES[who](), template, name: `${job} resume` })}`)} />;
       })}
     </div>
   );

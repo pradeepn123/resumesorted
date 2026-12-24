@@ -2,7 +2,7 @@
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-const COLOURS = ["#d8f24f", "#cdc2fa", "#fbd0ab", "#c9ead9", "#151512"];
+const COLOURS = ["#ffb27a", "#cdc2fa", "#fbd0ab", "#c9ead9", "#0c1230"];
 /** A short burst of paper when the last part is filled in. */
 export function Cheer({ when }: { when: boolean }) {
   const before = useRef(when), [on, setOn] = useState(false);
@@ -17,4 +17,4 @@ export function Cheer({ when }: { when: boolean }) {
     </div>
   );
 }
-export const Ring = ({ value }: { value: number }) => <svg viewBox="0 0 36 36" className="size-8" aria-hidden><circle cx="18" cy="18" r="14" fill="none" stroke="#e9e5d9" strokeWidth="6" /><circle cx="18" cy="18" r="14" fill="none" stroke="#151512" strokeWidth="6" strokeLinecap="round" pathLength="100" strokeDasharray={`${value} 100`} transform="rotate(-90 18 18)" className="transition-[stroke-dasharray] duration-500" /></svg>;
+export const Ring = ({ value }: { value: number }) => <svg viewBox="0 0 36 36" className="size-8" aria-hidden><circle cx="18" cy="18" r="14" fill="none" stroke="#e9e5d9" strokeWidth="6" /><circle cx="18" cy="18" r="14" fill="none" stroke="#0c1230" strokeWidth="6" strokeLinecap="round" pathLength="100" strokeDasharray={`${value} 100`} transform="rotate(-90 18 18)" className="transition-[stroke-dasharray] duration-500" /></svg>;

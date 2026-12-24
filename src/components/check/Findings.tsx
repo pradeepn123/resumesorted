@@ -11,7 +11,7 @@ function Lines({ found, fix }: { found: Found[]; fix?: (f: Found[]) => void }) {
       <ul className="space-y-1.5">{(all ? found : found.slice(0, HOLD)).map((f, i) => (
         <li key={i} className="flex items-start gap-2 rounded-xl bg-cream px-3 py-2 text-[15px] leading-snug">
           <span className="min-w-0 flex-1 break-words">{f.text}{f.fix !== undefined && f.fix.length < 40 && <> <span aria-label="should be">→</span> <b className="font-semibold">{f.fix}</b></>}</span>
-          {fix && f.fix !== undefined && <button type="button" className="-my-1 flex-none rounded-full bg-lime px-3 py-1 font-semibold hover:bg-[#e6fa7d]" aria-label={`Fix ${f.text}`} onClick={() => fix([f])}>Fix</button>}
+          {fix && f.fix !== undefined && <button type="button" className="-my-1 flex-none rounded-full bg-lime px-3 py-1 font-semibold hover:bg-[#ffc79b]" aria-label={`Fix ${f.text}`} onClick={() => fix([f])}>Fix</button>}
         </li>
       ))}</ul>
       <div className="flex flex-wrap gap-x-5">

@@ -1,4 +1,6 @@
 "use client";
+import { day } from "@/components/builder/Unlock";
+import type { Plan } from "./plan";
 import { Check, Copy, Mail, Share2, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -67,13 +69,13 @@ export function InvitePage() {
 }
 
 /** On My resumes: points, and what is left of the pass. */
-export function RewardStrip() {
-  const { data } = useSession(), id = data?.user.id, [s, setS] = useState<{ points: number; pass: { left: number; until: number } | null } | null>(null);
-  useEffect(() => { if (id) void fetch("/api/pay/status").then((r) => (r.ok ? r.json() : null)).then(setS).catch(() => {}); }, [id]);
-  if (!id || !s) return null;
+export function RewardStrip({ s }: { s: Plan | null }) {
+  if (!s) return null;
+  const one = !s.pass && Object.keys(s.covered);
   return (
     <div className="mb-10 grid gap-4 md:auto-cols-fr md:grid-flow-col">
-      {s.pass && <div className="card bg-lime px-6 py-5"><b className="font-head text-xl font-semibold">{s.pass.left} resume {s.pass.left === 1 ? "download" : "downloads"} left</b><p>Until {new Date(s.pass.until).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}. Downloading the same resume again is free.</p></div>}
+      {one && one.length > 0 && <div className="card bg-lime px-6 py-5"><b className="font-head text-xl font-semibold">{one.length === 1 ? "1 resume" : `${one.length} resumes`} on your plan</b><p>Edit and download {one.length === 1 ? "it" : "them"} until {day(Math.max(...Object.values(s.covered)))}. Your other resumes are locked until then.</p></div>}
+      {s.pass && <div className="card bg-lime px-6 py-5"><b className="font-head text-xl font-semibold">{s.pass.left} resume {s.pass.left === 1 ? "download" : "downloads"} left</b><p>Until {new Date(s.pass.until).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}. Edit all your resumes. Downloading the same one again is free.</p></div>}
       <div className="card flex flex-wrap items-center justify-between gap-4 bg-lilac px-6 py-5"><div><b className="font-head text-xl font-semibold">{s.points ? `You have ${pts(s.points)}` : "Invite friends, pay less"}</b><p>{pts(REWARDS.perFriend)} for each friend who joins. 1 point is 1% off.</p></div><Link className="btn btn-main btn-sm" href="/invite">Invite friends</Link></div>
     </div>
   );

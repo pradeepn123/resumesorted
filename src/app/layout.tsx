@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { EB_Garamond, Funnel_Display, IBM_Plex_Mono, IBM_Plex_Sans, Lato, Manrope, Mona_Sans, Poppins, Source_Serif_4 } from "next/font/google";
+import { EB_Garamond, IBM_Plex_Mono, IBM_Plex_Sans, Kalam, Lato, Manrope, Mona_Sans, Poppins, Schibsted_Grotesk, Source_Serif_4 } from "next/font/google";
 import { SITE } from "@/lib/site";
 import { SyncProvider } from "@/components/auth/SyncProvider";
 import { InviteCatcher } from "@/components/site/Invite";
 import "./globals.css";
 
 const mona = Mona_Sans({ subsets: ["latin"], variable: "--font-mona" });
-const funnel = Funnel_Display({ subsets: ["latin"], variable: "--font-funnel" });
+const schibsted = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted" });
+/** Handwriting, for the rough notes on the home page. */
+const kalam = Kalam({ subsets: ["latin"], weight: "400", variable: "--font-kalam", preload: false });
 const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-plex", preload: false });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-mono", preload: false });
 const lato = Lato({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-lato", preload: false });
@@ -19,11 +21,11 @@ export const metadata: Metadata = {
   title: { default: `${SITE.name}: ${SITE.tagline}`, template: `%s | ${SITE.name}` },
   description: "Build a resume in your browser. Import a PDF, Word or Excel file, pick a template, and download a PDF or Word copy.",
 };
-export const viewport: Viewport = { themeColor: "#f5f3ec" };
+export const viewport: Viewport = { themeColor: "#f4f6fc" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={[mona, funnel, plex, mono, lato, source, manrope, poppins, garamond].map((f) => f.variable).join(" ")}>
+    <html lang="en" data-scroll-behavior="smooth" className={[mona, schibsted, kalam, plex, mono, lato, source, manrope, poppins, garamond].map((f) => f.variable).join(" ")}>
       {/* Browser extensions such as ColorZilla add attributes to <body> before React starts. This ignores those, on this tag only. */}
       <body suppressHydrationWarning><SyncProvider />{children}<InviteCatcher /></body>
     </html>

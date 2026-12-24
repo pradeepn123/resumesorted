@@ -8,7 +8,7 @@ import { PageTop } from "@/components/site/PageTop";
 import { Prices } from "@/components/site/Prices";
 import { Title } from "@/components/site/Seen";
 import { AI_FREE, DRAFT_COST } from "@/lib/ai";
-import { PLANS } from "@/lib/plans";
+import { lasts, PLANS } from "@/lib/plans";
 import { REWARDS } from "@/lib/rewards";
 
 const { single, pass } = PLANS;
@@ -21,9 +21,10 @@ const TRUST = [
   [RotateCcw, "Fixed or refunded", "If a download you paid for does not work, we fix it or return your money."],
 ] as const;
 const FAQ = [
-  ["Which one should I choose?", `If you need one resume, pay ₹${single.price}. If you make a different resume for each kind of job, ₹${pass.price} costs less from your ${WORTH}th resume and covers up to ${pass.resumes}.`],
-  ["Do I pay again when I change my resume?", `No. With ${single.name}, you can edit that resume and download it again at any time. With ${pass.name}, downloading the same resume again is free during the ${pass.days} days.`],
-  [`What happens after ${pass.days} days?`, `Nothing is charged. Your resumes stay in your account and you can still edit them. To download one again, choose a plan again. Files you already downloaded are yours to keep.`],
+  ["Which one should I choose?", `If you need one resume, pay ₹${single.price}. If you need ${WORTH} or more, ₹${pass.price} costs less and covers up to ${pass.resumes}.`],
+  ["Do I pay again when I change my resume?", `No. With ${single.name}, you can edit that resume and download it again as often as you like for ${lasts("single")}. With ${pass.name}, you can do the same with each resume you downloaded for ${lasts("pass")}.`],
+  [`How many resumes can I make?`, `With ${pass.name}, as many as you like, up to 100 in your account, and you can download any ${pass.resumes}. ${single.name} is for one resume: your others are kept safe but locked for that ${lasts("single")}, unless you choose a plan for them too.`],
+  ["What happens when my time ends?", `Nothing is charged. Your resumes stay in your account and you can edit all of them. To download one again, choose a plan again. Files you already downloaded are yours to keep.`],
   ["Is this a subscription?", "No. Each payment is made once and nothing renews, so there is nothing to cancel."],
   ["What do I get without paying?", `Everything except the download: every template, importing, the score, job ad matching and ${AI_FREE} AI requests with a free account.`],
   ["What counts as an AI request?", `Each time you ask the AI to write, improve or proofread something. A complete first draft counts as ${DRAFT_COST}. The requests that come with a payment are added to the ones you have left.`],

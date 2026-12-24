@@ -13,7 +13,7 @@ import { readDate } from "../src/components/builder/DateField";
 import { safeNext } from "../src/lib/auth-client";
 import { resumeSchema } from "../src/lib/schema";
 import { planSync } from "../src/lib/sync-plan";
-import { accessTo, PLANS } from "../src/lib/plans";
+import { accessTo, lasts, PLANS } from "../src/lib/plans";
 import { isCode, priceWith, rupees } from "../src/lib/rewards";
 import { claim } from "../src/lib/server/db";
 import { signed } from "../src/lib/server/pay";
@@ -118,15 +118,21 @@ test("example text is noticed and can be cleared", () => {
 });
 test("what a payment unlocks", () => {
   const day = 86_400_000, one = [{ orderId: "s", plan: "single", resumeId: "a", paidAt: 0 }], pass = (orderId: string, paidAt = 0) => ({ orderId, plan: "pass", resumeId: null, paidAt });
-  assert.ok(accessTo(one, [], "a", 900 * day).open); assert.ok(!accessTo(one, [], "b", 1).unlocked);
-  assert.ok(accessTo([pass("p")], [], "b", 89 * day).unlocked); assert.ok(!accessTo([pass("p")], [], "b", 90 * day).unlocked);
+  assert.ok(accessTo(one, [], "a", 7 * day - 1).open); assert.equal(accessTo(one, [], "a", 1).until, 7 * day);
+  const over = accessTo(one, [], "a", 7 * day); assert.ok(!over.unlocked && over.ended, "one resume lasts a week"); assert.ok(!accessTo(one, [], "b", 8 * day).ended);
+  assert.ok(accessTo([...one, { ...one[0], orderId: "s2", paidAt: 9 * day }], [], "a", 10 * day).open, "paying again opens it again");
+  assert.deepEqual([PLANS.single.price, PLANS.pass.price, PLANS.pass.resumes, lasts("single"), lasts("pass")], [99, 240, 5, "1 week", "30 days"]);
+  assert.ok(!accessTo(one, [], "b", 1).unlocked);
+  assert.ok(accessTo([pass("p")], [], "b", 30 * day - 1).unlocked); assert.ok(!accessTo([pass("p")], [], "b", 30 * day).unlocked);
+  assert.ok(accessTo(one, [], "b", 1).locked && !accessTo(one, [], "a", 1).locked, "one resume locks the others"); assert.ok(!accessTo(one, [], "b", 7 * day).locked, "only for a week"); assert.ok(!accessTo([], [], "b", 1).locked, "nobody else is locked");
+  assert.ok(!accessTo([...one, { orderId: "s2", plan: "single", resumeId: "b", paidAt: 1 }], [], "b", 2).locked, "paying for the second opens it"); assert.ok(!accessTo([...one, pass("p")], [], "b", 1).locked, "a pass opens everything for editing");
   const full = Array.from({ length: PLANS.pass.resumes }, (_, i) => ({ orderId: "p", resumeId: `r${i}` }));
   assert.equal(accessTo([pass("p")], full.slice(1), "new", 1).pass!.left, 1); assert.ok(accessTo([pass("p")], full.slice(1), "new", 1).unlocked);
-  assert.ok(!accessTo([pass("p")], full, "new", 1).unlocked, "number 21 is refused"); assert.ok(accessTo([pass("p")], full, "r3", 1).open, "one already counted stays free");
+  assert.ok(!accessTo([pass("p")], full, "new", 1).unlocked, "number 6 is refused"); assert.ok(!accessTo([pass("p")], full, "new", 1).locked, "but it can still be edited"); assert.ok(accessTo([pass("p")], full, "r3", 1).open, "one already counted stays free");
   assert.equal(accessTo([pass("q", 5), pass("p")], full, "new", 6).from, "q", "a second pass adds more");
 });
 test("points take 1% off each, up to the limit", () => {
-  assert.deepEqual(priceWith("single", 2), { used: 2, paise: 2842 }); assert.deepEqual(priceWith("pass", 500), { used: 20, paise: 7920 }); assert.deepEqual(priceWith("pass", -4), { used: 0, paise: 9900 });
+  assert.deepEqual(priceWith("single", 2), { used: 2, paise: 9702 }); assert.deepEqual(priceWith("pass", 500), { used: 20, paise: 19200 }); assert.deepEqual(priceWith("pass", -4), { used: 0, paise: 24000 });
   assert.equal(rupees(2842), "₹28.42"); assert.equal(rupees(2900), "₹29"); assert.equal(rupees(2610), "₹26.10");
   assert.ok(isCode("abcd2345")); assert.ok(!isCode("abcd2345; x")); assert.ok(!isCode(undefined));
 });

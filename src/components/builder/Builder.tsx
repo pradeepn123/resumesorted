@@ -23,30 +23,32 @@ import { ContentPanel, partState } from "./ContentPanel";
 import { StylePanel, TemplatePanel } from "./DesignPanel";
 import { ExampleNote } from "./ExampleNote";
 import { SaveState } from "./SaveState";
-import { Unlock, useUnlocked } from "./Unlock";
+import { PLANS } from "@/lib/plans";
+import { day, Locked, Unlock, useUnlocked } from "./Unlock";
 
 export function Builder({ id }: { id: string }) {
   const ready = useHydrated();
   const resume = useResumes((s) => s.resumes[id]);
+  const { data: session } = useSession(), access = useUnlocked(id, session?.user.id);
   if (!ready) return <div className="min-h-screen bg-wash" />;
   if (!resume) return (
     <main className="grid min-h-screen place-items-center bg-wash p-6 text-center"><div><h1 className="display text-4xl">This resume is not on this device</h1><p className="mb-6 mt-3 text-soft">Resumes are saved in the browser where you made them.</p><Link className="btn btn-main" href="/dashboard">Go to my resumes</Link></div></main>
   );
-  return <Editor resume={resume} />;
+  if (access.locked) return <Locked resume={resume} status={access} onPaid={access.check} />;
+  return <Editor resume={resume} access={access} loggedIn={Boolean(session)} />;
 }
 
 const BLANK_IN_TEXT = /\[(?:number|amount|what|main|feature|technology|project|type|area|role|year|subject|page|field|system|old|new)[^\]]*\]/i;
 type Tab = "write" | "templates" | "style" | "score";
 const TABS = [["write", "Write", PenLine], ["templates", "Templates", LayoutTemplate], ["style", "Style", Palette], ["score", "Score", Gauge]] as const;
 const TITLES: Record<Exclude<Tab, "write">, [string, string]> = { templates: ["Templates", "Try any of them. Your words stay the same."], style: ["Style", "Make it look like you."], score: ["Score", "See what to improve before you apply."] };
-function Editor({ resume }: { resume: Resume }) {
+function Editor({ resume, access, loggedIn }: { resume: Resume; access: ReturnType<typeof useUnlocked>; loggedIn: boolean }) {
   const { id } = resume;
   const { edit: change, setDesign, rename, undo, redo } = useResumes();
   const edit = useCallback((fn: (d: ResumeData) => ResumeData) => change(id, fn), [change, id]), editOnPage = useCallback((fn: (d: ResumeData) => ResumeData) => change(id, fn, true), [change, id]);
   const hist = useResumes((s) => s.history[id]);
   const saveError = useSaveError((s) => s.failed);
-  const { data: session } = useSession(), sync = useSync();
-  const access = useUnlocked(id, session?.user.id), canSave = access.unlocked === true;
+  const sync = useSync(), canSave = access.unlocked === true;
   const query = useSearchParams(), byAi = query.get("ai") === "1", imported = byAi || query.get("imported") === "1";
   const [notice, setNotice] = useState(imported);
   const [tab, setTab] = useState<Tab>(query.get("tab") === "score" ? "score" : "write"), [open, setOpen] = useState(""), [view, setView] = useState<"edit" | "preview">("edit");
@@ -95,13 +97,15 @@ function Editor({ resume }: { resume: Resume }) {
   const pick = (t: Tab) => { setView("edit"); setTab(t); if (t === "write") setOpen(""); panel.current?.scrollTo({ top: 0 }); };
   const pdf = async () => {
     setMenu(false); setError("");
-    try { if (!access.open) await access.take(); } catch (e) { setError(e instanceof TypeError ? "The site could not be reached. Try again." : (e as Error).message); return; }
+    try { await access.take(); } catch (e) { if (e instanceof TypeError) setError("The site could not be reached. Try again."); else setMenu(true); return; }
     setTimeout(() => window.print(), 50);
   };
   const word = async () => {
     setMenu(false); setError("");
     try {
       const res = await fetch("/api/export/docx", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(resume) });
+      // Not paid for, or the plan has ended: show the payment options.
+      if (res.status === 402) { await access.check(); setMenu(true); return; }
       if (!res.ok) throw new Error("export");
       const url = URL.createObjectURL(await res.blob());
       const a = document.createElement("a"); a.href = url; a.download = `${resume.name || "Resume"}.docx`; a.click();
@@ -128,12 +132,13 @@ function Editor({ resume }: { resume: Resume }) {
           <button className="hidden items-center gap-2.5 rounded-full bg-white py-1 pl-1 pr-4 font-semibold hover:bg-sand sm:flex" onClick={() => pick("score")}><Ring value={score} />Score {score}</button>
           <div className="relative" ref={menuRef}>
             <button className="btn btn-main btn-sm" aria-expanded={menu} onClick={() => setMenu(!menu)}><Download className="size-[18px]" />Download</button>
-            {menu && !canSave && <div className="paper absolute right-0 top-[calc(100%+8px)] z-30 max-h-[80dvh] w-[330px] max-w-[calc(100vw-24px)] overflow-y-auto rounded-xl border border-line">{access.unlocked === null ? <p className="p-5">One moment</p> : <Unlock resumeId={id} loggedIn={Boolean(session)} status={access} onPaid={access.check} />}</div>}
+            {menu && !canSave && <div className="paper absolute right-0 top-[calc(100%+8px)] z-30 max-h-[80dvh] w-[330px] max-w-[calc(100vw-24px)] overflow-y-auto rounded-xl border border-line">{access.unlocked === null ? <p className="p-5">One moment</p> : <Unlock resumeId={id} loggedIn={loggedIn} status={access} onPaid={access.check} />}</div>}
             {menu && canSave && (
               <div className="paper absolute right-0 top-[calc(100%+8px)] z-30 w-[290px] overflow-hidden rounded-lg border border-line">
                 {example.size > 0 && <p className="bg-[#fff0d6] px-4 py-3 text-[15px]">Some example text is still in this resume. Replace it before you send this.</p>}
                 {blanks && <p className="bg-[#fff0d6] px-4 py-3 text-[15px]">Some phrases still have blanks like [number]. Fill them in before you send this.</p>}
-                {!access.open && access.pass && <p className="border-b border-line bg-lime/50 px-4 py-3 text-[15px]">This uses 1 of the {access.pass.left} downloads you have left. After that, this resume is free to download again.</p>}
+                {access.until && <p className="border-b border-line bg-mint/60 px-4 py-3 text-[15px]">Download this resume as often as you like until {day(access.until)}.</p>}
+                {!access.open && access.pass && <p className="border-b border-line bg-lime/50 px-4 py-3 text-[15px]">This uses 1 of the {access.pass.left} downloads you have left. After that, you can download this resume again free until {day(access.pass.until)}.</p>}
                 <button className="block w-full px-4 py-3 text-left hover:bg-wash" onClick={pdf}><b className="block">PDF</b><span className="text-[15px] text-soft">Looks exactly like the page. In the print window, choose Save as PDF.</span></button>
                 <button className="block w-full border-t border-line px-4 py-3 text-left hover:bg-wash" onClick={word}><b className="block">Word (.docx)</b><span className="text-[15px] text-soft">Same text in a simple layout you can edit.</span></button>
                 <Link href="/invite" className="block border-t border-line bg-lilac/50 px-4 py-3 hover:bg-lilac"><b className="block">Invite friends</b><span className="text-[15px]">{REWARDS.perFriend}% off your next payment for each one who joins.</span></Link>
@@ -160,6 +165,7 @@ function Editor({ resume }: { resume: Resume }) {
           {tab !== "write" && <div className="mb-5"><h1 className="font-head text-3xl font-semibold tracking-[-.025em]">{TITLES[tab][0]}</h1><p className="mt-1 text-soft">{TITLES[tab][1]}</p></div>}
           {tab === "templates" && <TemplatePanel resume={resume} set={style} />}
           {tab === "style" && <>{count > 1 && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-lime p-4"><p className="font-semibold" role="status">{squeeze === "full" ? `Still ${count} pages. Shorten or hide a section.` : `Your resume is ${count} pages`}</p><button className="btn btn-main btn-sm" onClick={() => setSqueeze("on")}>Fit to one page</button></div>}<StylePanel resume={resume} set={style} setPhoto={(photo) => edit((d) => ({ ...d, basics: { ...d.basics, photo } }))} /></>}
+          {tab === "score" && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-lilac/60 px-4 py-3.5"><p><b className="block">Finished editing?</b>{access.open ? "Download it as PDF or Word." : canSave ? `You have ${access.pass?.left} downloads left.` : `Download it from ₹${PLANS.single.price}.`}</p><button className="btn btn-main btn-sm" onClick={() => setMenu(true)}><Download className="size-[18px]" />{canSave ? "Download" : "See the plans"}</button></div>}
           {tab === "score" && <CheckPanel resume={resume} go={go} example={example.size > 0} edit={editOnPage} />}
         </div>
         <div className={`${view === "preview" ? "flex" : "hidden"} relative min-w-0 flex-1 flex-col overflow-clip bg-sand lg:flex lg:rounded-[28px]`}>
