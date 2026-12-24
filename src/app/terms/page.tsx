@@ -7,8 +7,9 @@ export const metadata: Metadata = { title: "Terms" };
 // A starting point. Have a lawyer review it before you take payments.
 export default function Page() { return <Legal title="Terms" parts={[
   ["Your resume is yours", "You own what you write. We store it only so you can use it here."],
+  ["Your account", "An account is for one person and can be open on one device at a time. Logging in on another device logs you out on the first. Do not share your login."],
   ["Paying", `Prices are shown before you pay. A payment is made once and never renews. If a download you paid for does not work, write to ${SITE.email} and we will fix it or refund you.`],
-  [PLANS.single.name, `This plan lets you download the resume you paid for, as often as you like, for ${lasts("single")} from when you pay. During that time your other resumes are kept but cannot be edited or downloaded, unless you choose a plan for them too. When it ends you can edit all your resumes again. To download one, choose a plan again.`],
+  [PLANS.single.name, `This plan lets you download the resume you paid for, as often as you like, for ${lasts("single")} from when you pay. You can edit all your resumes during that time and after it. To download another resume, or this one after the time ends, choose a plan again.`],
   [PLANS.pass.name, `This plan lets you download up to ${PLANS.pass.resumes} different resumes for ${lasts("pass")} from when you pay. A resume counts once, the first time you download it. You can make and edit more resumes than that.`],
   ["Invite points", `You get ${REWARDS.perFriend} points when someone new creates an account through your link, and they get ${REWARDS.welcome}. One point is 1% off a payment, up to ${REWARDS.maxOff}%. Points are not money and cannot be sold or moved. We may remove points earned with fake or repeated accounts.`],
   ["Be honest", "You are responsible for what your resume says. Edit example text and ready-made phrases so they are true for you."],

@@ -15,6 +15,7 @@ import { REWARDS } from "@/lib/rewards";
 import { SAMPLES, useResumes, useSaveError } from "@/lib/store";
 import type { Design, Resume, ResumeData } from "@/lib/types";
 import { Mark } from "@/components/site/Logo";
+import { Away, useAway } from "@/components/auth/Away";
 import { AiPlace } from "./AiHelp";
 import { CheckPanel } from "./CheckPanel";
 import { Canvas, StyleBar } from "./Canvas";
@@ -24,17 +25,17 @@ import { StylePanel, TemplatePanel } from "./DesignPanel";
 import { ExampleNote } from "./ExampleNote";
 import { SaveState } from "./SaveState";
 import { PLANS } from "@/lib/plans";
-import { day, Locked, Unlock, useUnlocked } from "./Unlock";
+import { day, Unlock, useUnlocked } from "./Unlock";
 
 export function Builder({ id }: { id: string }) {
   const ready = useHydrated();
   const resume = useResumes((s) => s.resumes[id]);
-  const { data: session } = useSession(), access = useUnlocked(id, session?.user.id);
+  const { data: session } = useSession(), access = useUnlocked(id, session?.user.id), away = useAway();
   if (!ready) return <div className="min-h-screen bg-wash" />;
+  if (away) return <main className="min-h-screen bg-wash"><Away /></main>;
   if (!resume) return (
     <main className="grid min-h-screen place-items-center bg-wash p-6 text-center"><div><h1 className="display text-4xl">This resume is not on this device</h1><p className="mb-6 mt-3 text-soft">Resumes are saved in the browser where you made them.</p><Link className="btn btn-main" href="/dashboard">Go to my resumes</Link></div></main>
   );
-  if (access.locked) return <Locked resume={resume} status={access} onPaid={access.check} />;
   return <Editor resume={resume} access={access} loggedIn={Boolean(session)} />;
 }
 

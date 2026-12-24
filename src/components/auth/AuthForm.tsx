@@ -7,7 +7,7 @@ import { REWARDS } from "@/lib/rewards";
 
 export type Mode = "login" | "signup" | "forgot" | "reset";
 const COPY: Record<Mode, { title: string; note: string; button: string }> = {
-  login: { title: "Log in", note: "Pick up your resumes where you left them.", button: "Log in" },
+  login: { title: "Log in", note: "Pick up your resumes where you left them. Logging in here logs you out on your other devices.", button: "Log in" },
   signup: { title: "Create your free account", note: "Save your resumes and open them on any device. Building is free; you pay only to download.", button: "Create account" },
   forgot: { title: "Reset your password", note: "Enter your email and we will send a link to choose a new one.", button: "Send the link" },
   reset: { title: "Choose a new password", note: "You will be logged out on your other devices.", button: "Save password" },

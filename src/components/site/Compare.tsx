@@ -7,7 +7,7 @@ const { single, pass } = PLANS;
 const every = (label: string) => [label, true, true, true] as const;
 /** true is a tick and false is a dash. Numbers come from the files the server charges by, so they cannot disagree. */
 const ROWS: readonly (readonly [string, string | boolean, string | boolean, string | boolean])[] = [
-  ["Make and edit resumes", "Unlimited", "1 resume", "Unlimited"],
+  every("Make and edit unlimited resumes"),
   every(`All ${TEMPLATES.length} templates, colours and fonts`),
   every("Import from PDF, Word, Excel or LinkedIn"),
   every("Score, ATS check and job ad matching"),

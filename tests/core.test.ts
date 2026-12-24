@@ -124,11 +124,10 @@ test("what a payment unlocks", () => {
   assert.deepEqual([PLANS.single.price, PLANS.pass.price, PLANS.pass.resumes, lasts("single"), lasts("pass")], [99, 240, 5, "1 week", "30 days"]);
   assert.ok(!accessTo(one, [], "b", 1).unlocked);
   assert.ok(accessTo([pass("p")], [], "b", 30 * day - 1).unlocked); assert.ok(!accessTo([pass("p")], [], "b", 30 * day).unlocked);
-  assert.ok(accessTo(one, [], "b", 1).locked && !accessTo(one, [], "a", 1).locked, "one resume locks the others"); assert.ok(!accessTo(one, [], "b", 7 * day).locked, "only for a week"); assert.ok(!accessTo([], [], "b", 1).locked, "nobody else is locked");
-  assert.ok(!accessTo([...one, { orderId: "s2", plan: "single", resumeId: "b", paidAt: 1 }], [], "b", 2).locked, "paying for the second opens it"); assert.ok(!accessTo([...one, pass("p")], [], "b", 1).locked, "a pass opens everything for editing");
+  assert.deepEqual(accessTo(one, [], "b", 1).covered, { a: 7 * day }, "the other resume knows what the plan covers"); assert.ok(accessTo([...one, { orderId: "s2", plan: "single", resumeId: "b", paidAt: 1 }], [], "b", 2).open, "paying for the second opens it");
   const full = Array.from({ length: PLANS.pass.resumes }, (_, i) => ({ orderId: "p", resumeId: `r${i}` }));
   assert.equal(accessTo([pass("p")], full.slice(1), "new", 1).pass!.left, 1); assert.ok(accessTo([pass("p")], full.slice(1), "new", 1).unlocked);
-  assert.ok(!accessTo([pass("p")], full, "new", 1).unlocked, "number 6 is refused"); assert.ok(!accessTo([pass("p")], full, "new", 1).locked, "but it can still be edited"); assert.ok(accessTo([pass("p")], full, "r3", 1).open, "one already counted stays free");
+  assert.ok(!accessTo([pass("p")], full, "new", 1).unlocked, "number 6 is refused"); assert.ok(accessTo([pass("p")], full, "r3", 1).open, "one already counted stays free");
   assert.equal(accessTo([pass("q", 5), pass("p")], full, "new", 6).from, "q", "a second pass adds more");
 });
 test("points take 1% off each, up to the limit", () => {

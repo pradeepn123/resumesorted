@@ -15,5 +15,5 @@ export function usePlan() {
 export function PlanNote() {
   const s = usePlan(), ends = s && !s.pass ? Object.values(s.covered) : [];
   if (!ends.length) return null;
-  return <div className="wrap pt-4"><p role="status" className="card bg-lime px-6 py-4">Your plan covers {ends.length === 1 ? "one resume" : `${ends.length} resumes`} until {day(Math.max(...ends))}. You will need a plan for a new resume before you can edit or download it. <Link className="font-semibold underline" href="/dashboard">My resumes</Link></p></div>;
+  return <div className="wrap pt-4"><p role="status" className="card bg-lime px-6 py-4">Your plan covers {ends.length === 1 ? "one resume" : `${ends.length} resumes`} until {day(Math.max(...ends))}. You can make and edit a new one, but you will need a plan to download it. <Link className="font-semibold underline" href="/dashboard">My resumes</Link></p></div>;
 }

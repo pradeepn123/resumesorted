@@ -23,8 +23,8 @@ const TRUST = [
 const FAQ = [
   ["Which one should I choose?", `If you need one resume, pay ₹${single.price}. If you need ${WORTH} or more, ₹${pass.price} costs less and covers up to ${pass.resumes}.`],
   ["Do I pay again when I change my resume?", `No. With ${single.name}, you can edit that resume and download it again as often as you like for ${lasts("single")}. With ${pass.name}, you can do the same with each resume you downloaded for ${lasts("pass")}.`],
-  [`How many resumes can I make?`, `With ${pass.name}, as many as you like, up to 100 in your account, and you can download any ${pass.resumes}. ${single.name} is for one resume: your others are kept safe but locked for that ${lasts("single")}, unless you choose a plan for them too.`],
-  ["What happens when my time ends?", `Nothing is charged. Your resumes stay in your account and you can edit all of them. To download one again, choose a plan again. Files you already downloaded are yours to keep.`],
+  [`How many resumes can I make?`, `As many as you like, up to 100 in your account. Making and editing them is free on every plan. The plan only decides what you can download: the one resume you paid for with ${single.name}, or any ${pass.resumes} with ${pass.name}.`],
+  ["What happens when my time ends?", `Nothing is charged. Your resumes stay in your account and you can still edit them. To download one again, choose a plan again. Files you already downloaded are yours to keep.`],
   ["Is this a subscription?", "No. Each payment is made once and nothing renews, so there is nothing to cancel."],
   ["What do I get without paying?", `Everything except the download: every template, importing, the score, job ad matching and ${AI_FREE} AI requests with a free account.`],
   ["What counts as an AI request?", `Each time you ask the AI to write, improve or proofread something. A complete first draft counts as ${DRAFT_COST}. The requests that come with a payment are added to the ones you have left.`],

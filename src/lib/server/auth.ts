@@ -35,7 +35,9 @@ const options = {
   databaseHooks: { user: { create: { after: async (user, ctx) => {
     // An invite that cannot be counted must never stop someone from joining.
     try { await joined(user.id, ctx?.getCookie(COOKIE)); } catch (e) { console.error("Invite not counted:", (e as Error).message); }
-  } } } },
+  } } },
+  // One device at a time, so a login cannot be shared. The newest one stays.
+  session: { create: { after: async (s) => { await db.deleteFrom("session").where("userId", "=", s.userId).where("id", "!=", s.id).where("createdAt", "<=", s.createdAt).execute(); } } } },
 } satisfies BetterAuthOptions;
 
 export const auth = betterAuth(options);

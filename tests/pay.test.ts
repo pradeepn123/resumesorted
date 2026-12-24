@@ -67,6 +67,14 @@ test("order, confirmation and webhook unlock only what was bought", async () => 
   assert.equal((await pay.access(b.id, `b${no}`)).pass!.left, 0);
   assert.equal((await order(req(b, { plan: "single", resumeId: "b0" }))).status, got[0] === 200 ? 409 : 200);
 
+  // One device at a time: a new login ends the older one, only for that account. Accounts never see each other's resumes.
+  const mine = (await import("../src/app/api/resumes/route")).GET, see = (who: { cookie: string }) => mine(new Request("http://localhost/x", { headers: { cookie: who.cookie } }));
+  const login = async () => { const r = await auth.api.signInEmail({ body: { email: "b@example.com", password: "password 1" }, asResponse: true }); return { cookie: r.headers.getSetCookie().map((x) => x.split(";")[0]).join("; ") }; };
+  assert.equal((await see(b)).status, 200); const newer = await login();
+  assert.equal((await see(b)).status, 401, "the first device is logged out"); assert.equal((await download(req(b, { resumeId: `b${yes}` }))).status, 401);
+  assert.equal((await see(newer)).status, 200); assert.equal((await download(req(newer, { resumeId: `b${yes}` }))).status, 200, "the plan moves with the login");
+  const other = await see(c); assert.equal(other.status, 200, "someone else stays logged in"); assert.deepEqual((await other.json()).resumes, []);
+
   await db.deleteFrom("user" as "resume").where("id", "=", c.id).execute();
   assert.equal((await wallet(b.id)).friends, 0); assert.equal(await points(b.id), 0, "never below zero");
 });

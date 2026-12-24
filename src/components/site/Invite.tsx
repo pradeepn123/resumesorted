@@ -74,7 +74,7 @@ export function RewardStrip({ s }: { s: Plan | null }) {
   const one = !s.pass && Object.keys(s.covered);
   return (
     <div className="mb-10 grid gap-4 md:auto-cols-fr md:grid-flow-col">
-      {one && one.length > 0 && <div className="card bg-lime px-6 py-5"><b className="font-head text-xl font-semibold">{one.length === 1 ? "1 resume" : `${one.length} resumes`} on your plan</b><p>Edit and download {one.length === 1 ? "it" : "them"} until {day(Math.max(...Object.values(s.covered)))}. Your other resumes are locked until then.</p></div>}
+      {one && one.length > 0 && <div className="card bg-lime px-6 py-5"><b className="font-head text-xl font-semibold">{one.length === 1 ? "1 resume" : `${one.length} resumes`} on your plan</b><p>Download {one.length === 1 ? "it" : "them"} until {day(Math.max(...Object.values(s.covered)))}. You can edit all your resumes.</p></div>}
       {s.pass && <div className="card bg-lime px-6 py-5"><b className="font-head text-xl font-semibold">{s.pass.left} resume {s.pass.left === 1 ? "download" : "downloads"} left</b><p>Until {new Date(s.pass.until).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}. Edit all your resumes. Downloading the same one again is free.</p></div>}
       <div className="card flex flex-wrap items-center justify-between gap-4 bg-lilac px-6 py-5"><div><b className="font-head text-xl font-semibold">{s.points ? `You have ${pts(s.points)}` : "Invite friends, pay less"}</b><p>{pts(REWARDS.perFriend)} for each friend who joins. 1 point is 1% off.</p></div><Link className="btn btn-main btn-sm" href="/invite">Invite friends</Link></div>
     </div>

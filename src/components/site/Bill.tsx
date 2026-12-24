@@ -7,8 +7,8 @@ import { Title, useSeen } from "./Seen";
 
 const { pass } = PLANS;
 const PICK: { id: PlanId; name: string; note: string; line: string; after: string }[] = [
-  { id: "single", name: "One resume", note: `Edit and download it for ${lasts("single")}`, line: "Download 1 resume", after: `Edit it and download it again as often as you like for ${lasts("single")}` },
-  { id: "pass", name: `Up to ${pass.resumes} resumes`, note: `Edit all, download any ${pass.resumes} for ${lasts("pass")}`, line: `Download up to ${pass.resumes} resumes`, after: `Make and edit as many as you like, and download any ${pass.resumes} for ${lasts("pass")}` },
+  { id: "single", name: "One resume", note: `Download it for ${lasts("single")}`, line: "Download 1 resume", after: `Edit it and download it again as often as you like for ${lasts("single")}` },
+  { id: "pass", name: `Up to ${pass.resumes} resumes`, note: `Download them for ${lasts("pass")}`, line: `Download up to ${pass.resumes} resumes`, after: `Make and edit as many as you like, and download any ${pass.resumes} for ${lasts("pass")}` },
 ];
 const FREE = ["Build and edit", `All ${TEMPLATES.length} designs`, "Import your old resume", "Score and ATS check"];
 const Row = ({ name, price }: { name: string; price: number }) => <div className="flex items-baseline gap-3"><dt>{name}</dt><span className="flex-1 border-b-2 border-dotted border-ink/25" aria-hidden /><dd className="font-semibold tabular-nums">₹{price}</dd></div>;

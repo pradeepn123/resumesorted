@@ -1,14 +1,14 @@
 "use client";
-import { Copy, Gauge, Lock, Trash2 } from "lucide-react";
+import { Copy, Gauge, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ResumeThumb } from "@/components/resume/ResumePages";
 import { SaveState } from "@/components/builder/SaveState";
+import { Away, useAway } from "@/components/auth/Away";
 import { RewardStrip } from "./Invite";
 import { PageTop } from "./PageTop";
 import { usePlan } from "./plan";
 import { day } from "@/components/builder/Unlock";
-import { isLocked } from "@/lib/plans";
 import { useHydrated } from "@/lib/hydrated";
 import { useResumes } from "@/lib/store";
 import type { Resume } from "@/lib/types";
@@ -17,8 +17,9 @@ export function Dashboard() {
   const ready = useHydrated();
   const { resumes, duplicate, remove, restore } = useResumes();
   const [gone, setGone] = useState<Resume | null>(null);
-  const plan = usePlan(), locked = (id: string) => Boolean(plan && isLocked(id, plan.covered, Boolean(plan.pass)));
+  const plan = usePlan(), away = useAway();
   const list = ready ? Object.values(resumes).sort((a, b) => b.updatedAt - a.updatedAt) : [];
+  if (ready && away) return <Away />;
   return (
     <>
       <PageTop title="My resumes" side={<><Link className="btn btn-line" href="/import">Import a file</Link><Link className="btn btn-main" href="/create">New resume</Link></>} />
@@ -30,7 +31,7 @@ export function Dashboard() {
       <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {list.map((r) => (
           <article key={r.id} className="reveal min-w-0">
-            <Link href={`/builder/${r.id}`} aria-label={locked(r.id) ? `${r.name}, locked. See the plans` : `Edit ${r.name}`} className="paper tilt relative block overflow-hidden rounded-md"><ResumeThumb resume={r} />{locked(r.id) && <span className="absolute inset-0 grid place-items-center bg-white/70"><span className="flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 font-semibold text-white"><Lock className="size-4" aria-hidden />Locked</span></span>}</Link>
+            <Link href={`/builder/${r.id}`} aria-label={`Edit ${r.name}`} className="paper tilt block overflow-hidden rounded-md"><ResumeThumb resume={r} /></Link>
             <div className="mt-3 flex items-start gap-1">
               <div className="min-w-0 flex-1"><h2 className="truncate text-lg font-bold">{r.name}</h2><p className="text-[15px] text-soft">Edited {new Date(r.updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</p>{plan?.covered[r.id] && <p className="text-[15px] font-semibold">Download until {day(plan.covered[r.id])}</p>}</div>
               <Link className="icon-btn" aria-label={`Check ${r.name}`} title="See the score" href={`/builder/${r.id}?tab=score`}><Gauge className="size-[18px]" /></Link>

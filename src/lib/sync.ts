@@ -1,5 +1,6 @@
 "use client";
 import { create } from "zustand";
+import { authClient } from "./auth-client";
 import { planSync } from "./sync-plan";
 import { useResumes } from "./store";
 import type { Resume } from "./types";
@@ -12,6 +13,8 @@ const inOrder = <T,>(fn: () => Promise<T>) => { const p = chain.then(fn, fn); ch
 async function call(path: string, init?: RequestInit) {
   const res = await fetch(`/api/resumes${path}`, init);
   if (res.ok) return res.json();
+  // Logged out from elsewhere: look at the login again, so the page can say so.
+  if (res.status === 401) authClient.$store.notify("$sessionSignal");
   const { error } = await res.json().catch(() => ({ error: "" }));
   throw new Error(res.status === 401 ? "You are logged out. Log in again to save to your account." : error || "Changes are not saved to your account yet.");
 }

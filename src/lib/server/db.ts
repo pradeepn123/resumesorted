@@ -10,8 +10,9 @@ export interface DB {
   download: { orderId: string; resumeId: string; createdAt: string };
   invite: { userId: string; code: string };
   referral: { friendId: string; userId: string; createdAt: string };
-  /** Made and changed by Better Auth. Only read here. */
+  /** Made and changed by Better Auth. Only read here, except that a new login ends the older ones. */
   user: { id: string; emailVerified: boolean };
+  session: { id: string; userId: string; createdAt: Date };
 }
 
 const running = (pid: number) => { try { process.kill(pid, 0); return true; } catch (e) { return (e as NodeJS.ErrnoException).code === "EPERM"; } };
