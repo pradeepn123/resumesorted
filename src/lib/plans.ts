@@ -1,7 +1,7 @@
 /** Prices in rupees. Change them here; the pricing page, checkout and server all read this file. */
 export const PLANS = {
   single: { name: "One resume", price: 29, days: null, resumes: 1, ai: 10, note: "Download this resume as PDF and Word, as often as you like, including after edits. Adds 10 AI requests." },
-  pass: { name: "All my resumes", price: 99, days: 90, resumes: 20, ai: 40, note: "Make as many as you like and download up to 20 different resumes in 90 days. Editing and downloading one again is free. Adds 40 AI requests." },
+  pass: { name: "All my resumes", price: 99, days: 90, resumes: 20, ai: 40, note: "Make as many as you like and download up to 20 different resumes in 90 days. Editing and downloading one again is free in that time. Adds 40 AI requests." },
 } as const;
 export type PlanId = keyof typeof PLANS;
 export const isPlan = (v: unknown): v is PlanId => typeof v === "string" && Object.hasOwn(PLANS, v);

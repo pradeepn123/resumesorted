@@ -38,7 +38,7 @@ export function ImportZone({ paste = false, onRead }: { paste?: boolean; onRead?
         className={`flex min-h-[230px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[24px] border-2 border-dashed px-6 py-8 text-center focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink ${over ? "border-ink bg-lime" : "border-ink/45 bg-white/85 hover:border-ink"}`}>
         {busy ? <LoaderCircle className="size-9 animate-spin" aria-hidden /> : <FileUp className="size-9" strokeWidth={1.6} aria-hidden />}
         <span className="text-xl font-bold">{busy ? `Reading ${busy}` : "Drop your resume here, or choose a file"}</span>
-        <span className="text-soft">{onRead ? "PDF, DOCX, DOC or TXT, up to 4 MB" : "PDF, DOCX, DOC, XLSX, XLS, CSV or TXT, up to 4 MB"}</span>
+        <span className="text-soft">{onRead ? "PDF, DOCX, DOC or TXT, up to 4 MB" : "PDF (also from LinkedIn), DOCX, DOC, XLSX, XLS, CSV or TXT, up to 4 MB"}</span>
         <input id={id} type="file" className="sr-only" disabled={Boolean(busy)} accept={onRead ? ".pdf,.docx,.doc,.txt" : ".pdf,.docx,.doc,.xlsx,.xls,.ods,.csv,.txt,.md"} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) send(f); }} />
       </label>
       <p role="alert" className={error ? "mt-3 rounded-md bg-[#fbe6e4] px-4 py-3 font-medium text-danger" : ""}>{error}</p>

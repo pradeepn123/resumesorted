@@ -19,8 +19,8 @@ const BASICS: [keyof Basics, RegExp][] = [
 const norm = (s: string) => s.toLowerCase().replace(/[:*]/g, "").trim();
 const rowsOf = (ws: XLSX.WorkSheet) => XLSX.utils.sheet_to_json<string[]>(ws, { header: 1, raw: false, defval: "", blankrows: false }).map((r) => r.map((c) => String(c).trim())).filter((r) => r.some(Boolean));
 
-export function parseWorkbook(buf: Uint8Array): ResumeData {
-  const wb = XLSX.read(buf, { type: "array", cellDates: true, sheetRows: 2000 });
+export function parseWorkbook(file: Uint8Array | string): ResumeData {
+  const wb = XLSX.read(file, { type: typeof file === "string" ? "string" : "array", cellDates: true, sheetRows: 2000 });
   const basics = emptyBasics();
   const sections: ResumeData["sections"] = [];
   const loose: string[] = [];

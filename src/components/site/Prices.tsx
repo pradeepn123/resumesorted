@@ -4,7 +4,7 @@ import { AI_FREE } from "@/lib/ai";
 import { PLANS } from "@/lib/plans";
 import { TEMPLATES } from "@/lib/templates";
 
-const FREE = ["Build and edit as many resumes as you like", `All ${TEMPLATES.length} templates, with your photo if you like`, "Import a PDF, Word or Excel resume", "The score and job ad matching", `${AI_FREE} AI writing requests`];
+const FREE = ["Build and edit as many resumes as you like", `All ${TEMPLATES.length} templates, with your photo if you like`, "Import a PDF, Word or Excel resume, or your LinkedIn profile", "The score and job ad matching", `${AI_FREE} AI writing requests`];
 const PAID = [{ ...PLANS.single, cta: "Create my resume" }, { ...PLANS.pass, cta: "Create my resumes" }];
 export function Prices() {
   return (

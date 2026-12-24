@@ -4,6 +4,7 @@ import { Bento } from "@/components/site/Bento";
 import { CheckDemo } from "@/components/site/CheckDemo";
 import { SiteFooter, SiteHeader } from "@/components/site/Chrome";
 import { Examples } from "@/components/site/Examples";
+import { Faq } from "@/components/site/Faq";
 import { FollowButton, Hero, MainButton } from "@/components/site/Hero";
 import { ImportZone } from "@/components/site/ImportZone";
 import { Mark } from "@/components/site/Logo";
@@ -16,12 +17,12 @@ import { REWARDS } from "@/lib/rewards";
 import { analystSample, developerSample, studentSample } from "@/lib/sample";
 import { designFor, TEMPLATES } from "@/lib/templates";
 
-const FAQ = [
+const FAQ: [string, string][] = [
   ["Is it free?", `Building, checking and saving are free. Downloading costs ₹${PLANS.single.price} once for one resume, or ₹${PLANS.pass.price} for up to ${PLANS.pass.resumes} different resumes in ${PLANS.pass.days} days. Nothing renews.`],
   ["Can I get a discount?", `Yes. Invite friends with your own link. For each friend who joins you get ${REWARDS.perFriend}% off, up to ${REWARDS.maxOff}% off one payment. Your friend gets ${REWARDS.welcome}% off too.`],
   ["How does the AI help?", `Describe yourself and it writes a first draft, or use it beside any text box to write or improve that part. It works from what you tell it and leaves blanks for details it does not know. Read every line before you use it. A free account includes ${AI_FREE} AI requests; a first draft uses ${DRAFT_COST}.`],
   ["Do I need an account to start?", "No. Start straight away and your work is kept in this browser. When you create an account, it moves in with you and you can open it on any device."],
-  ["Can I use the resume I already have?", "Yes. Import a PDF, Word, Excel or text file and it is sorted into sections. Read through each one, because unusual layouts can put a line in the wrong place. Scanned PDFs have no text to read, so paste the text instead."],
+  ["Can I use the resume I already have?", "Yes. Import a PDF, Word, Excel or text file and it is sorted into sections. For LinkedIn, save your profile as a PDF and import that. Read through each one, because unusual layouts can put a line in the wrong place. Scanned PDFs have no text to read, so paste the text instead."],
   ["Which templates work best with application software?", `The one-column designs: ${TEMPLATES.filter((t) => t.ats).map((t) => t.name).join(", ").replace(/, (\w+)$/, " and $1")}. The PDF contains real text, not a picture. Some employers prefer no photo, and you can hide yours in one click.`],
   ["What does the score mean?", "It is a checklist of common resume advice, including whether application software (ATS) can read your file. Every employer’s software is different, so no website can give you an official ATS score. It is not a prediction of how any employer will rate you."],
 ];
@@ -70,7 +71,7 @@ export default function Home() {
 
         <section id="questions" className={edge}><div className={`panel bg-sand ${band}`}><div className="wrap grid items-start gap-10 lg:grid-cols-[1fr_1.4fr]">
           <div className="lg:sticky lg:top-28"><Title>Questions people ask</Title><p className="mt-6 text-lg">Something else? <Link className="font-semibold underline" href="/contact">Write to us</Link></p></div>
-          <div className="space-y-3">{FAQ.map(([q, a], i) => <details key={q} open={!i} className="card group bg-white"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-6 text-lg font-semibold [&::-webkit-details-marker]:hidden">{q}<span className="grid size-9 flex-none place-items-center rounded-full bg-cream text-2xl font-normal leading-none transition group-open:rotate-45 group-open:bg-lime" aria-hidden>+</span></summary><p className="max-w-[62ch] px-6 pb-7 leading-relaxed text-soft">{a}</p></details>)}</div>
+          <Faq items={FAQ} />
         </div></div></section>
 
         <section className={`${edge} py-[clamp(8px,1.2vw,18px)]`}><div className="panel fanned relative grid overflow-clip bg-lime lg:grid-cols-[1.1fr_1fr]">

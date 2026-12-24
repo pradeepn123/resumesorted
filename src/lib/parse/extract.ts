@@ -5,7 +5,9 @@ import WordExtractor from "word-extractor";
 import type { Box, FileFacts, FilePage, Line } from "../file-facts";
 import type { ResumeData } from "../types";
 import { headingType, isContactHeading, structureResume } from "./structure";
+import { isLinkedIn, readLinkedIn } from "./linkedin";
 import { parseWorkbook } from "./sheet";
+import { decode, plainMarkdown } from "./text";
 
 export const MAX_BYTES = 4 * 1024 * 1024;
 /** Problems worth telling the person about, in words they can act on. */
@@ -144,7 +146,8 @@ async function fromPdf(buf: Uint8Array, look: boolean): Promise<Read> {
     }
     main.push(...read.main); side.push(...read.side);
   }
-  const text = [...main, ...side].join("\n");
+  // Page numbers would otherwise end up inside the last job on each page.
+  const text = [...main, ...side].filter((l) => !/^page \d+ (of|\/) \d+$/i.test(l.trim())).join("\n");
   if (text.replace(/\s/g, "").length < 40) throw new ImportError("This PDF has no readable text, so it is probably a scan or a photo. Upload the Word version, or paste the text instead.");
   return { text, facts: { pageCount: pdf.numPages, pages, links, columns: pages.some((p) => p.split !== null), pictures: pages.reduce((n, p) => n + p.pictures.length, 0) } };
 }
@@ -169,21 +172,43 @@ async function fromDocx(buf: Uint8Array): Promise<string> {
     .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 }
 
+const NAME = /^\p{Lu}[\p{L}.'-]*(\s+\p{Lu}[\p{L}.'-]*){1,4}$/u;
+/** Many Word resumes keep the name and contact details in the page header, which the text reader skips. */
+async function withHeader(buf: Uint8Array, body: string): Promise<string> {
+  const zip = await JSZip.loadAsync(buf), from = async (kind: string) => {
+    const xml = await Promise.all(Object.keys(zip.files).filter((n) => new RegExp(`^word/${kind}\\d*\\.xml$`).test(n)).map((n) => zip.file(n)!.async("string")));
+    // Text boxes are stored twice, the second time for old versions of Word.
+    return xml.flatMap((x) => x.replace(/<mc:Fallback>[\s\S]*?<\/mc:Fallback>/g, "").replace(/<w:instrText[\s\S]*?<\/w:instrText>/g, "").replace(/<w:(tab|br)\s*\/>|<\/w:tc>/g, "\t").split("</w:p>"))
+      .map((l) => l.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&").trim());
+  };
+  const head = await from("header");
+  if (!/@/.test(body) && !head.some((l) => /@/.test(l))) head.push(...(await from("footer")).filter((l) => /@/.test(l)));
+  const lines = [...new Set(head)].filter((l) => l && !body.includes(l) && !/^(page\b.*|[\d\s/|-]+|curriculum vitae|cv|r[eé]sum[eé])$/i.test(l));
+  if (!lines.length) return body;
+  const own = body.split("\n"), first = own.findIndex((l) => l.trim());
+  // The name comes first, whether it is in the header or on the page.
+  const at = NAME.test(lines[0]) || first < 0 || isHeading(own[first].trim()) ? 0 : first + 1;
+  return [...own.slice(0, at), ...lines, ...own.slice(at)].join("\n");
+}
+
 const blank = (kind: string, bytes: number): FileFacts => ({ kind, bytes, pageCount: null, pages: [], tables: 0, textBoxes: 0, columns: false, pictures: 0, margin: "", links: [], text: [] });
 /** Reads a resume. With `look`, also reports how the file itself is built. */
 export async function readFile(name: string, buf: Uint8Array, look = true): Promise<{ data: ResumeData; facts: FileFacts }> {
   const ext = name.toLowerCase().split(".").pop() ?? "", facts = blank(ext, buf.length);
   if (!buf.length) throw new ImportError("This file is empty.");
   if (buf.length > MAX_BYTES) throw new ImportError("This file is larger than 4 MB. Remove large images and try again.");
-  const use = (text: string) => { facts.text = text.split("\n").map((l) => l.replace(/\t/g, "   ").trim()).filter(Boolean).slice(0, 500); return structureResume(text); };
+  const use = (text: string, full = text) => { facts.text = text.split("\n").map((l) => l.replace(/\t/g, "   ").trim()).filter(Boolean).slice(0, 500); return (isLinkedIn(full) && readLinkedIn(full)) || structureResume(full); };
   let data: ResumeData;
   try {
     switch (ext) {
       case "pdf": { const r = await fromPdf(buf, look); Object.assign(facts, r.facts); data = use(r.text); break; }
-      case "docx": data = use(await fromDocx(buf)); if (look) Object.assign(facts, await docxFacts(buf)); break;
+      case "docx": { const body = await fromDocx(buf); data = use(body, await withHeader(buf, body)); } if (look) Object.assign(facts, await docxFacts(buf)); break;
       case "doc": data = use((await new WordExtractor().extract(Buffer.from(buf))).getBody()); break;
-      case "xlsx": case "xls": case "csv": case "ods": data = parseWorkbook(buf); break;
-      case "txt": case "md": data = use(new TextDecoder().decode(buf)); break;
+      case "xlsx": case "xls": case "ods": data = parseWorkbook(buf); break;
+      // Some programs name a workbook .csv; those start with "PK".
+      case "csv": data = parseWorkbook(buf[0] === 0x50 && buf[1] === 0x4b ? buf : decode(buf)); break;
+      case "txt": data = use(decode(buf)); break;
+      case "md": data = use(plainMarkdown(decode(buf))); break;
       default: throw new ImportError("That file type is not supported. Use PDF, DOCX, DOC, XLSX, XLS, CSV or TXT.");
     }
   } catch (e) {

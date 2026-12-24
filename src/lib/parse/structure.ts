@@ -175,13 +175,16 @@ export function structureResume(text: string): ResumeData {
   basics.linkedin = /(?:[a-z]+\.)?linkedin\.com\/[^\s|,)]+/i.exec(text)?.[0] ?? "";
   basics.github = /github\.com\/[\w-]+(?![\w/-])/i.exec(text)?.[0] ?? "";
   const contactPool = intro.length ? intro.join("\n") : text.slice(0, 600);
-  basics.phone = (PHONE.exec(contactPool) ?? PHONE.exec(text.replace(new RegExp(RANGE, "gi"), " ")))?.[0].trim() ?? "";
+  // "2016 - 2020" has enough digits to look like a phone number.
+  const noDates = (t: string) => t.replace(new RegExp(RANGE, "gi"), " ");
+  basics.phone = (PHONE.exec(noDates(contactPool)) ?? PHONE.exec(noDates(text)))?.[0].trim() ?? "";
   if (basics.phone.replace(/\D/g, "").length < 8) basics.phone = "";
 
   const leftovers: string[] = [];
   for (const l of intro.filter(Boolean)) {
     let r = l;
     for (const v of [basics.email, basics.phone, basics.linkedin, basics.github]) if (v) r = r.replace(v, "\t");
+    r = r.replace(/https?:\/\/(www\.)?(?=\s|$)/gi, "\t");
     for (const u of r.match(URL_RE) ?? []) if (/\//.test(u) || /\.(com|dev|io|in|me|net|org|co|app)$/i.test(u)) { basics.website ||= u; r = r.replace(u, "\t"); }
     for (const p of r.split(/\t+|\s*[|•·]\s*/).map((x) => x.replace(/^(e-?mail|phone|mobile|tel|address|location|linkedin|github|website|portfolio)\s*:?\s*/i, "").replace(/^[\s,:–-]+|[\s,:–-]+$/g, "")).filter((x) => x.length > 1)) {
       if (!basics.name && /^[\p{L}][\p{L}\s.'-]{1,48}$/u.test(p)) basics.name = p === p.toUpperCase() ? p.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (c) => c.toUpperCase()) : p;
