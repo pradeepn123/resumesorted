@@ -1,7 +1,7 @@
 import { emptyBasics, itemHasContent, newItem, newSection, type Basics, type Item, type ResumeData } from "./types";
 
 /** Drawn portraits, so example resumes show where a photo goes. */
-export const SAMPLE_PHOTOS = ["/examples/ananya.jpg", "/examples/rohan.jpg", "/examples/sara.jpg"] as const;
+export const SAMPLE_PHOTOS = ["/examples/ananya.jpg", "/examples/rohan.jpg", "/examples/sara.jpg", "/examples/kavita.jpg", "/examples/daniel.jpg", "/examples/vikram.jpg", "/examples/nisha.jpg"] as const;
 
 /** Fixed ids, so the server and the browser render identical HTML. */
 const fixed = (d: ResumeData): ResumeData => ({ ...d, sections: d.sections.map((s, n) => ({ ...s, id: `s${n}`, items: s.items.map((i, m) => ({ ...i, id: `s${n}i${m}` })) })) });
@@ -69,13 +69,84 @@ export const analystSample = (): ResumeData => fixed({
   ],
 });
 
+export const teacherSample = (): ResumeData => fixed({
+  basics: { ...emptyBasics(), photo: "/examples/kavita.jpg", name: "Kavita Joshi", title: "Primary School Teacher", email: "kavita@example.com", phone: "+91 98 5550 0118", location: "Jaipur, India", linkedin: "linkedin.com/in/example" },
+  sections: [
+    newSection("summary", [{ text: "Primary school teacher with four years of experience teaching English and maths to children aged 6 to 10. I plan clear lessons, keep parents informed, and make sure quiet children are heard." }]),
+    newSection("experience", [
+      { title: "Primary Teacher", subtitle: "Maple Grove School", location: "Jaipur", start: "Jun 2024", end: "Present", text: "Taught English and maths to 64 children across two classes\nRaised the share of children reading at grade level from 68% to 87% in one year\nOrganised a reading week with 12 parent volunteers" },
+      { title: "Assistant Teacher", subtitle: "Little Oaks School", location: "Ajmer", start: "Jun 2022", end: "Apr 2024", text: "Planned 10 lessons a week with the lead teacher\nCreated picture cards that three other classes now use\nSupported five children who needed extra help with reading" },
+    ]),
+    newSection("education", [
+      { title: "B.Ed", field: "Primary Education", subtitle: "Lakeside College of Education", location: "Jaipur", start: "2020", end: "2022", text: "First class" },
+      { title: "B.A.", field: "English", subtitle: "Lakeside College", location: "Jaipur", start: "2017", end: "2020" },
+    ]),
+    newSection("skills", [{ title: "Teaching", text: "Lesson planning, Classroom management, Phonics, Assessment" }, { title: "Tools", text: "Google Classroom, Microsoft Office, Canva" }]),
+    newSection("certifications", [{ title: "Child Safety and First Aid", subtitle: "Two-day course", start: "2024" }]),
+    newSection("custom", [{ title: "Weekend Reading Club", subtitle: "Volunteer", start: "2023", end: "Present", text: "Read with 20 children at a local library every Saturday" }], "Volunteering"),
+    newSection("languages", [{ title: "English", subtitle: "Fluent" }, { title: "Hindi", subtitle: "Native" }]),
+  ],
+});
+
+export const nurseSample = (): ResumeData => fixed({
+  basics: { ...emptyBasics(), photo: "/examples/daniel.jpg", name: "Daniel Thomas", title: "Registered Nurse", email: "daniel@example.com", phone: "+91 98 5550 0126", location: "Kochi, India", linkedin: "linkedin.com/in/example" },
+  sections: [
+    newSection("summary", [{ text: "Registered nurse with five years of experience on surgical and general wards. Calm under pressure, careful with records, and kind to patients and their families." }]),
+    newSection("experience", [
+      { title: "Staff Nurse, Surgical Ward", subtitle: "Bayview Hospital", location: "Kochi", start: "Apr 2023", end: "Present", text: "Cared for 12 patients a shift before and after surgery\nTrained 8 new nurses on the digital records system\nReduced late medication rounds by 30% with a new handover checklist" },
+      { title: "Staff Nurse, General Ward", subtitle: "Hillside Clinic", location: "Thrissur", start: "Aug 2021", end: "Mar 2023", text: "Monitored vital signs and gave medication to 15 patients a shift\nCoordinated discharge plans with doctors, pharmacists and families\nMaintained records that passed two yearly audits" },
+    ]),
+    newSection("education", [{ title: "B.Sc", field: "Nursing", subtitle: "Coastal College of Nursing", location: "Kochi", start: "2017", end: "2021", text: "First class" }]),
+    newSection("skills", [{ title: "Clinical", text: "Patient care, Wound care, Medication, IV therapy" }, { title: "Working with others", text: "Record keeping, Handover, Family communication" }]),
+    newSection("certifications", [{ title: "Basic Life Support", subtitle: "Practical course", start: "2025" }, { title: "Infection Control", subtitle: "Online course", start: "2023" }]),
+    newSection("languages", [{ title: "English", subtitle: "Fluent" }, { title: "Malayalam", subtitle: "Native" }, { title: "Hindi", subtitle: "Conversational" }]),
+  ],
+});
+
+export const salesSample = (): ResumeData => fixed({
+  basics: { ...emptyBasics(), photo: "/examples/vikram.jpg", name: "Vikram Singh", title: "Sales Manager", email: "vikram@example.com", phone: "+91 98 5550 0139", location: "Delhi, India", linkedin: "linkedin.com/in/example" },
+  sections: [
+    newSection("summary", [{ text: "Sales manager with nine years of experience selling home appliances to shops and dealers. I set clear targets, follow up well, and build teams that stay." }]),
+    newSection("experience", [
+      { title: "Area Sales Manager", subtitle: "Northwind Appliances", location: "Delhi", start: "Jan 2022", end: "Present", text: "Grew sales in the north region by 18% in one year\nLed a team of 12 sales executives across five cities\nOpened 40 new dealer accounts, with 34 still active" },
+      { title: "Sales Executive", subtitle: "Contoso Home", location: "Gurugram", start: "Jul 2017", end: "Dec 2021", text: "Achieved more than 100% of target in 14 of 18 quarters\nNegotiated a yearly supply contract with a chain of 22 shops\nTrained six new team members, two of whom now lead teams" },
+    ]),
+    newSection("skills", [{ title: "Sales", text: "Negotiation, Dealer management, Forecasting, Key accounts" }, { title: "Tools", text: "CRM, Excel, Presentations" }]),
+    newSection("education", [{ title: "MBA", field: "Marketing", subtitle: "Capital Business School", location: "Delhi", start: "2015", end: "2017" }, { title: "B.Com", subtitle: "Riverside College", location: "Chandigarh", start: "2012", end: "2015" }]),
+    newSection("custom", [{ title: "Regional Sales Award", subtitle: "Northwind Appliances", start: "2024", text: "Highest growth among eight regions" }], "Awards"),
+    newSection("languages", [{ title: "English", subtitle: "Fluent" }, { title: "Hindi", subtitle: "Native" }, { title: "Punjabi", subtitle: "Native" }]),
+  ],
+});
+
+export const accountantSample = (): ResumeData => fixed({
+  basics: { ...emptyBasics(), photo: "/examples/nisha.jpg", name: "Nisha Patel", title: "Senior Accountant", email: "nisha@example.com", phone: "+91 98 5550 0154", location: "Ahmedabad, India", linkedin: "linkedin.com/in/example" },
+  sections: [
+    newSection("summary", [{ text: "Accountant with seven years of experience in month-end closing, GST and audits for trading companies. Careful with detail, on time every month, and clear when explaining numbers." }]),
+    newSection("experience", [
+      { title: "Senior Accountant", subtitle: "Fabrikam Traders", location: "Ahmedabad", start: "Apr 2022", end: "Present", text: "Reduced month-end closing from nine days to four\nManaged accounts for three companies with 150 suppliers\nPrepared GST returns with no late filings in four years" },
+      { title: "Accounts Executive", subtitle: "Tailspin Textiles", location: "Surat", start: "Jul 2019", end: "Mar 2022", text: "Recovered 80% of invoices more than 90 days overdue\nMatched 600 bank entries a month across four accounts\nPrepared files for two yearly audits" },
+    ]),
+    newSection("education", [{ title: "M.Com", field: "Accounting", subtitle: "Riverside University", location: "Ahmedabad", start: "2017", end: "2019", text: "First class" }, { title: "B.Com", subtitle: "Riverside University", location: "Ahmedabad", start: "2014", end: "2017" }]),
+    newSection("skills", [{ title: "Accounting", text: "GST, Month-end closing, Reconciliation, Budgeting, Audits" }, { title: "Tools", text: "Tally, Excel, SAP" }]),
+    newSection("certifications", [{ title: "Advanced Excel", subtitle: "Online course", start: "2023" }, { title: "GST Practice", subtitle: "Evening course", start: "2020" }]),
+    newSection("languages", [{ title: "English", subtitle: "Fluent" }, { title: "Gujarati", subtitle: "Native" }, { title: "Hindi", subtitle: "Fluent" }]),
+  ],
+});
+
+/** Every example, by who it is for. Add one here and its text is also recognised as an example, so nobody sends it by mistake. */
+export const SAMPLES = { teacher: teacherSample, nurse: nurseSample, sales: salesSample, accountant: accountantSample, student: studentSample, developer: developerSample, analyst: analystSample };
+export type Who = keyof typeof SAMPLES;
+export const SAMPLE_NAMES: Record<Who, string> = { teacher: "Teacher", nurse: "Nurse", sales: "Sales manager", accountant: "Accountant", student: "Student", developer: "Developer", analyst: "Data analyst" };
+/** Made once, for the many small previews. */
+export const SAMPLE_DATA = Object.fromEntries(Object.entries(SAMPLES).map(([k, make]) => [k, make()])) as Record<Who, ResumeData>;
+
 const print = (i: Item) => [i.title, i.subtitle, i.text].join("|");
 /** Contact details that can only be ours. Job titles and cities are left out, since real ones often match. */
 const OURS = { name: "name", email: "email", phone: "phone", linkedin: "LinkedIn", github: "GitHub", website: "website", photo: "photo" } as const;
 let known: { basics: Set<string>; items: Set<string> } | null = null;
 const samples = () => {
   if (!known) {
-    const all = [developerSample(), studentSample(), analystSample()];
+    const all = Object.values(SAMPLE_DATA);
     known = { basics: new Set([...SAMPLE_PHOTOS, ...all.flatMap((s) => (Object.keys(OURS) as (keyof typeof OURS)[]).map((k) => s.basics[k])).filter(Boolean)]), items: new Set(all.flatMap((s) => s.sections.flatMap((x) => x.items.map(print)))) };
   }
   return known;

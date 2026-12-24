@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { ResumeThumb } from "@/components/resume/ResumePages";
 import { SAMPLES, useResumes } from "@/lib/store";
 import { designFor } from "@/lib/templates";
-const LIST = [["student", "harbour", "bg-lilac"], ["developer", "signal", "bg-mint"], ["analyst", "studio", "bg-peach"]] as const;
+const LIST = [["teacher", "metro", "bg-lilac"], ["nurse", "harbour", "bg-mint"], ["sales", "studio", "bg-peach"], ["accountant", "summit", "bg-peach"], ["student", "orbit", "bg-lilac"], ["developer", "signal", "bg-mint"]] as const;
 export function Examples() {
   const router = useRouter(), create = useResumes((s) => s.create);
   return (

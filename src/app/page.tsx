@@ -14,7 +14,7 @@ import { Showcase } from "@/components/site/Showcase";
 import { AI_FREE, DRAFT_COST } from "@/lib/ai";
 import { PLANS } from "@/lib/plans";
 import { REWARDS } from "@/lib/rewards";
-import { analystSample, developerSample, studentSample } from "@/lib/sample";
+import { nurseSample, salesSample, studentSample } from "@/lib/sample";
 import { designFor, TEMPLATES } from "@/lib/templates";
 
 const FAQ: [string, string][] = [
@@ -33,7 +33,7 @@ const STEPS = [
   ["Download and apply", `Pay ₹${PLANS.single.price} once and take the PDF or Word file.`],
 ];
 const TICKER = ["Import PDF, Word or Excel", `${TEMPLATES.length} designs`, "AI help with the wording", `₹${PLANS.single.price} to download`, "No subscription"];
-const FAN = [["horizon", analystSample(), "-14deg", "-46%"], ["atlas", developerSample(), "11deg", "46%"], ["orbit", studentSample(), "-2deg", "0%"]] as const;
+const FAN = [["horizon", salesSample(), "-14deg", "-46%"], ["harbour", nurseSample(), "11deg", "46%"], ["orbit", studentSample(), "-2deg", "0%"]] as const;
 const band = "py-[clamp(72px,9vw,136px)]";
 const edge = "px-[clamp(8px,1.2vw,18px)]";
 /** Heading on the left, a sentence on the right. */

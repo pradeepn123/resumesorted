@@ -10,7 +10,7 @@ const NAV = [["/templates", "Templates"], ["/create/ai", "Write with AI"], ["/ch
 export function SiteHeader() {
   return (
     <header className="site-head sticky top-0 z-50">
-      <nav className="wrap flex h-[76px] items-center gap-3" aria-label="Main">
+      <nav className="wrap flex h-[76px] items-center gap-2 sm:gap-3" aria-label="Main">
         <Logo />
         <div className="mx-auto hidden gap-x-7 font-medium lg:flex">{NAV.map(([h, l]) => <Link key={h} className="nav-link py-2" href={h}>{l}</Link>)}</div>
         <div className="ml-auto lg:ml-0"><UserMenu /></div>

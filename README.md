@@ -1,6 +1,6 @@
-# Patra
+# ResumeSorted
 
-A resume builder for students and developers, built with Next.js, TypeScript and Tailwind CSS.
+A resume builder for everyone, built with Next.js, TypeScript and Tailwind CSS.
 
     npm install
     npm run dev      # http://localhost:3002

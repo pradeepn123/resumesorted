@@ -22,10 +22,10 @@ export function MainButton({ className = "btn-main" }: { className?: string }) {
 
 const make = (who: keyof typeof SAMPLES, look: string) => { const r = { id: look, name: "", updatedAt: 0, design: designFor(look), data: SAMPLES[who]() }; return { r, score: runChecks(r).score }; };
 const SCENES = [
-  { from: "side projects", rough: "made an app for the hostel menu, 600 students use it", line: "Built an app showing daily hostel menus, used by 600 students", ...make("student", "metro") },
+  { from: "first job", rough: "taught english and maths, 64 kids in 2 classes", line: "Taught English and maths to 64 children across two classes", ...make("teacher", "metro") },
+  { from: "years of work", rough: "north region sales went up 18% in a year", line: "Grew sales in the north region by 18% in one year", ...make("sales", "horizon") },
+  { from: "night shifts", rough: "looked after 12 patients every shift, surgery ward", line: "Cared for 12 patients a shift before and after surgery", ...make("nurse", "harbour") },
   { from: "internship", rough: "fixed the site speed, lighthouse went 61 to 93", line: "Improved average Lighthouse performance score from 61 to 93", ...make("student", "orbit") },
-  { from: "first job", rough: "sales dashboard every week, 45 managers use it", line: "Built a weekly sales dashboard used by 45 store managers", ...make("analyst", "horizon") },
-  { from: "years of work", rough: "moved 40 api endpoints to types with 3 people", line: "Led a team of three moving 40 API endpoints to typed contracts", ...make("developer", "atlas") },
 ];
 export function Hero() {
   const latest = useLatest(), box = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null);
@@ -49,7 +49,7 @@ export function Hero() {
       <div className="wrap grid items-center gap-x-12 gap-y-14 pb-[clamp(40px,5vw,72px)] pt-[clamp(36px,5vw,72px)] lg:grid-cols-[1.02fr_1fr]">
         <div>
           <h1 className="display text-[clamp(42px,5.7vw,84px)] max-[359px]:text-[38px]">
-            <span className="sr-only">Turn your side projects, internship or first job into a resume.</span>
+            <span className="sr-only">Turn your first job, years of work, night shifts or internship into a resume.</span>
             <span aria-hidden><span className="block"><Words>Turn your</Words></span>
               <span key={now} className="block whitespace-nowrap"><span className="mark wipe -mx-[.06em] px-[.06em]"><Words>{s.from}</Words></span></span>
               <span className="block whitespace-nowrap"><Words>into a resume.</Words></span></span>

@@ -90,7 +90,7 @@ export function review(data: ResumeData, look: { ats?: boolean; file?: FileFacts
   } else if (look.ats !== undefined) add("layout", "layout", 5, "design", look.ats, "One column", "Some application systems misread two columns. Under Templates, pick a template marked One column.");
 
   // 3. What people expect to find.
-  add("parts", "title", 5, "basics", Boolean(b.title), "Job title under your name", "Use the title from the job you want, such as Frontend Developer.");
+  add("parts", "title", 5, "basics", Boolean(b.title), "Job title under your name", "Use the title from the job you want, such as Sales Manager.");
   add("parts", "links", 5, "basics", Boolean(b.linkedin || b.github || b.website), "A profile or portfolio link", "Add LinkedIn, GitHub or your own site.");
   add("parts", "summary", 10, sumId, words >= 15 && words <= 90, "Summary of 15 to 90 words", words ? `Yours is ${words} words.` : "Say who you are, what you do well and what you want next.");
   add("parts", "work", 15, workId, work.length >= 2, "At least two jobs or projects", "Students: college projects, internships and club work all count.");

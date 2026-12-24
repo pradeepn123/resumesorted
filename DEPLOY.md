@@ -37,8 +37,8 @@ Until this is done, visitors can build resumes but **cannot download them**.
 
 - **Keep it awake.** The free plan sleeps after 15 quiet minutes and takes about a minute to wake. Render says not to use it for a real business. In `render.yaml` change `plan: free` to `plan: 0.5c-512mb` ($7 a month) and push.
 - **Your own domain.** Buy one, add it in Render under Settings, Custom Domains, then set `BETTER_AUTH_URL` to `https://yourdomain`, and update the webhook address.
-- **Email.** Without it nobody can reset a password. Sign up at resend.com, verify your domain, then set `RESEND_API_KEY` and `MAIL_FROM`, for example `Patra <hello@yourdomain>`. New accounts must then confirm their email.
-- **Name.** "Patra" is a stand-in. Change it in `src/lib/site.ts` and check nobody else owns the name.
+- **Email.** Without it nobody can reset a password. Sign up at resend.com, verify your domain, then set `RESEND_API_KEY` and `MAIL_FROM`, for example `ResumeSorted <hello@yourdomain>`. New accounts must then confirm their email.
+- **Name.** Check nobody else owns the name "ResumeSorted". It is set in `src/lib/site.ts`; the logo is in `src/components/site/Logo.tsx` and `src/app/icon.svg`.
 - **Legal pages.** Have someone qualified read `/privacy`, `/terms` and `/refunds`.
 - **AI limit.** Groq's free plan allows 100 requests a day for the whole site.
 

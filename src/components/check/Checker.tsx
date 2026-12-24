@@ -14,7 +14,7 @@ import { JobMatch } from "./JobMatch";
 import { PageMap, type Pin } from "./PageMap";
 import { Proofread } from "./Proofread";
 
-const KEY = "patra-checker";
+const KEY = "resumesorted-checker";
 const LOOKS = [
   ["Can software read it?", "We list the name, contact details, jobs, dates and skills it finds, so you see what gets lost.", "bg-lilac"],
   ["Where the layout breaks", "For a PDF, your page is drawn with each problem marked: columns, tiny text, pictures and tight edges.", "bg-peach"],

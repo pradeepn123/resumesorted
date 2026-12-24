@@ -2,7 +2,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { designFor } from "./templates";
-import { analystSample, blankResume, developerSample, studentSample } from "./sample";
+import { blankResume } from "./sample";
 import { normalise, uid, type Design, type Resume, type ResumeData } from "./types";
 
 type Snap = Pick<Resume, "data" | "design">;
@@ -32,8 +32,19 @@ interface State {
 }
 /** Set when the browser refuses to save, usually because storage is full. */
 export const useSaveError = create<{ failed: boolean }>(() => ({ failed: false }));
+export const SAVED = "resumesorted-resumes";
+/** Resumes saved under the site's first name. Keep this, or people who started then lose their work. */
+const OLD = "patra-resumes";
+function moveOld(k: string) {
+  const v = localStorage.getItem(OLD);
+  if (v === null) return null;
+  // Removed first, because a full browser has no room for two copies.
+  localStorage.removeItem(OLD);
+  try { localStorage.setItem(k, v); } catch { localStorage.setItem(OLD, v); }
+  return v;
+}
 const storage = createJSONStorage<Pick<State, "resumes" | "owner" | "synced">>(() => ({
-  getItem: (k) => localStorage.getItem(k),
+  getItem: (k) => localStorage.getItem(k) ?? moveOld(k),
   removeItem: (k) => localStorage.removeItem(k),
   setItem: (k, v) => {
     try { localStorage.setItem(k, v); if (useSaveError.getState().failed) useSaveError.setState({ failed: false }); }
@@ -89,9 +100,9 @@ export const useResumes = create<State>()(
         return { resumes: { ...s.resumes, [id]: touch(r, h.future[0]) }, history: { ...s.history, [id]: { past: [...h.past, snap(r)], future: h.future.slice(1), at: 0 } } };
       }),
     }),
-    { name: "patra-resumes", version: 2, storage, partialize: (s) => ({ resumes: s.resumes, owner: s.owner, synced: s.synced }),
+    { name: SAVED, version: 2, storage, partialize: (s) => ({ resumes: s.resumes, owner: s.owner, synced: s.synced }),
       migrate: (old) => { const o = old as Pick<State, "resumes">; return { owner: null, synced: {}, resumes: Object.fromEntries(Object.entries(o.resumes ?? {}).map(([k, r]) => [k, { ...r, data: normalise(r.data) }])) }; } },
   ),
 );
 
-export const SAMPLES = { developer: developerSample, student: studentSample, analyst: analystSample };
+export { SAMPLES } from "./sample";

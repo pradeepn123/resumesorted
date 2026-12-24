@@ -3,11 +3,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ResumeThumb } from "@/components/resume/ResumePages";
-import { SAMPLES, useResumes } from "@/lib/store";
+import { SAMPLE_DATA as DATA } from "@/lib/sample";
+import { useResumes } from "@/lib/store";
 import { designFor, TEMPLATES } from "@/lib/templates";
 import { Title, useSeen } from "./Seen";
 
-const DATA = { developer: SAMPLES.developer(), student: SAMPLES.student(), analyst: SAMPLES.analyst() };
 /** Every template on one screen: choose a small page and the large one changes. */
 export function Showcase() {
   const router = useRouter(), create = useResumes((s) => s.create), [box, seen] = useSeen<HTMLDivElement>("0px 0px -40% 0px");

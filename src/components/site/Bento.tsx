@@ -6,9 +6,9 @@ import { SAMPLES } from "@/lib/store";
 import { designFor, getTemplate } from "@/lib/templates";
 import { useSeen } from "./Seen";
 
-const LINES = [["made five landing pages, html css js", "Delivered five landing pages in HTML, CSS and JavaScript"], ["lighthouse score went from 61 to 93", "Improved average Lighthouse performance score from 61 to 93"]];
+const LINES = [["looked after 12 patients every shift", "Cared for 12 patients a shift before and after surgery"], ["showed 8 new nurses the records system", "Trained 8 new nurses on the digital records system"]];
 const LOOKS = ["orbit", "horizon", "harbour", "metro"];
-const student = SAMPLES.student();
+const sample = SAMPLES.nurse();
 
 function Looks({ play }: { play: boolean }) {
   const [look, setLook] = useState(0), [mine, setMine] = useState(false);
@@ -23,7 +23,7 @@ function Looks({ play }: { play: boolean }) {
     <div>
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Design">{LOOKS.map((id, i) => <button key={id} aria-pressed={i === look} onClick={() => { setMine(true); setLook(i); }} className={`btn btn-sm ${i === look ? "bg-ink text-white" : "bg-cream hover:bg-sand"}`}><span className="size-3 rounded-full" style={{ background: getTemplate(id).accent }} />{getTemplate(id).name}</button>)}</div>
       <div className="paper relative mx-auto h-[300px] w-[min(400px,100%)] overflow-hidden rounded-t-xl">
-        {LOOKS.map((id, i) => <div key={id} className="absolute inset-0 bg-white transition-[clip-path] duration-700 ease-out" style={{ clipPath: i <= look ? "inset(0)" : "inset(0 0 0 100%)" }}><ResumeThumb resume={{ id, name: "", updatedAt: 0, design: designFor(id), data: student }} /></div>)}
+        {LOOKS.map((id, i) => <div key={id} className="absolute inset-0 bg-white transition-[clip-path] duration-700 ease-out" style={{ clipPath: i <= look ? "inset(0)" : "inset(0 0 0 100%)" }}><ResumeThumb resume={{ id, name: "", updatedAt: 0, design: designFor(id), data: sample }} /></div>)}
       </div>
     </div>
   );
@@ -38,7 +38,7 @@ function Card({ tint, title, text, className = "", children }: { tint: string; t
   );
 }
 const at = (s: number) => ({ animationDelay: `${s}s` });
-const WORDS: [string, boolean][] = [["JavaScript", true], ["React", true], ["Docker", false], ["Git", true], ["MySQL", true], ["Testing", false]];
+const WORDS: [string, boolean][] = [["Excel", true], ["Negotiation", true], ["Budgeting", false], ["CRM", true], ["Forecasting", true], ["Tally", false]];
 export const Bento = () => (
   <ul className="grid gap-4 md:grid-cols-6 lg:gap-5">
     <Card className="on-dark md:col-span-6 lg:col-span-3" tint="bg-ink text-white" title="AI fixes the wording" text="Rough notes become clear lines. When a number is missing, it leaves a blank for you to fill in.">{() => (

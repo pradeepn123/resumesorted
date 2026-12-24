@@ -2,10 +2,10 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ResumeThumb } from "@/components/resume/ResumePages";
-import { SAMPLES, useResumes } from "@/lib/store";
+import { SAMPLE_DATA as DATA } from "@/lib/sample";
+import { useResumes } from "@/lib/store";
 import { designFor, type Template } from "@/lib/templates";
 
-const DATA = { developer: SAMPLES.developer(), student: SAMPLES.student(), analyst: SAMPLES.analyst() };
 export function TemplateCard({ t, photo = true }: { t: Template; photo?: boolean }) {
   const [accent, setAccent] = useState(t.accent);
   const router = useRouter();

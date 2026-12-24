@@ -181,7 +181,7 @@ test("each change made on the page is its own undo step", () => {
 });
 
 test("only one server at a time may use the local database files", async () => {
-  const dir = `${mkdtempSync(`${tmpdir()}/patra-`)}/db`, lock = `${dir}.lock`;
+  const dir = `${mkdtempSync(`${tmpdir()}/resumesorted-`)}/db`, lock = `${dir}.lock`;
   writeFileSync(lock, String(process.ppid)); await assert.rejects(claim(dir, 200), /Another copy/);
   writeFileSync(lock, "99999999"); await claim(dir, 200); assert.equal(readFileSync(lock, "utf8"), String(process.pid));
   await claim(dir, 200);

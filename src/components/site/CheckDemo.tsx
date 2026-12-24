@@ -6,9 +6,9 @@ import { SAMPLES } from "@/lib/store";
 import { designFor } from "@/lib/templates";
 
 const LINES = [
-  ["Responsible for the checkout page", "Rebuilt the checkout page, cutting drop-off by 12%"],
-  ["Was part of the testing work", "Wrote 26 browser tests that caught layout bugs before release"],
-  ["Helping interns", "Mentored two interns who both joined full time"],
+  ["Responsible for the north region", "Grew sales in the north region by 18% in one year"],
+  ["Was part of the dealer work", "Opened 40 new dealer accounts, with 34 still active"],
+  ["Helping new people", "Trained six new team members, two of whom now lead teams"],
 ];
 /** Counts from the old number to the new one, so a change is seen. */
 function Count({ to }: { to: number }) {
@@ -26,7 +26,7 @@ function Count({ to }: { to: number }) {
 /** Runs the real checks on a sample with three lines the visitor can switch. */
 export function CheckDemo() {
   const [on, setOn] = useState([false, false, false]);
-  const [data] = useState(SAMPLES.developer);
+  const [data] = useState(SAMPLES.sales);
   const text = LINES.map((l, i) => l[on[i] ? 1 : 0]).join("\n");
   const { score, checks } = runChecks({
     id: "demo", name: "", updatedAt: 0, design: designFor("ledger"),

@@ -18,7 +18,7 @@ test("order, confirmation and webhook unlock only what was bought", async () => 
   const verify = (await import("../src/app/api/pay/verify/route")).POST, order = (await import("../src/app/api/pay/order/route")).POST, hook = (await import("../src/app/api/pay/webhook/route")).POST, docx = (await import("../src/app/api/export/docx/route")).POST;
   after(() => db.destroy());
   await dbReady();
-  const join_ = async (email: string, invite = "") => { const r = await auth.api.signUpEmail({ body: { email, name: "T", password: "password 1" }, headers: new Headers(invite ? { cookie: `patra-invite=${invite}` } : {}), asResponse: true }); return { cookie: r.headers.getSetCookie().map((c) => c.split(";")[0]).join("; "), id: (await r.json()).user.id as string }; };
+  const join_ = async (email: string, invite = "") => { const r = await auth.api.signUpEmail({ body: { email, name: "T", password: "password 1" }, headers: new Headers(invite ? { cookie: `resumesorted-invite=${invite}` } : {}), asResponse: true }); return { cookie: r.headers.getSetCookie().map((c) => c.split(";")[0]).join("; "), id: (await r.json()).user.id as string }; };
   const a = await join_("a@example.com"), b = await join_("b@example.com");
   const req = (who: { cookie: string } | null, body: unknown) => new Request("http://localhost/x", { method: "POST", body: JSON.stringify(body), headers: who ? { cookie: who.cookie } : {} });
   await db.insertInto("resume").values(["r1", "r2"].map((id) => ({ userId: a.id, id, body: "{}" as never, updatedAt: "1" }))).execute();
@@ -49,7 +49,7 @@ test("order, confirmation and webhook unlock only what was bought", async () => 
   const { wallet } = await import("../src/lib/server/rewards"), points = async (id: string) => (await wallet(id)).points, code = (await wallet(b.id)).code;
   assert.equal((await wallet(b.id)).code, code, "the link stays the same"); assert.equal(await points(b.id), 0);
   const c = await join_("c@example.com", code); await join_("d@example.com", "zzzzzzzz");
-  await auth.api.signInEmail({ body: { email: "a@example.com", password: "password 1" }, headers: new Headers({ cookie: `patra-invite=${code}` }), asResponse: true });
+  await auth.api.signInEmail({ body: { email: "a@example.com", password: "password 1" }, headers: new Headers({ cookie: `resumesorted-invite=${code}` }), asResponse: true });
   assert.equal(await points(b.id), 2); assert.equal(await points(c.id), 2); assert.equal((await wallet(b.id)).friends, 1);
   await db.insertInto("resume").values({ userId: b.id, id: "b0", body: "{}" as never, updatedAt: "1" }).execute();
   const full = await (await order(req(b, { plan: "pass", resumeId: "b0", usePoints: false }))).json(); assert.equal(full.amount, 9900);

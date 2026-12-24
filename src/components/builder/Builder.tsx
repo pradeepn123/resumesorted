@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { ResumeThumb, usePages } from "@/components/resume/ResumePages";
 import { runChecks } from "@/lib/check";
 import { useSession } from "@/lib/auth-client";
-import { exampleParts, untouched } from "@/lib/sample";
+import { exampleParts, SAMPLE_NAMES, untouched, type Who } from "@/lib/sample";
 import { useSync } from "@/lib/sync";
 import { useHydrated } from "@/lib/hydrated";
 import { PAGE_H, PAGE_W } from "@/lib/paginate";
@@ -110,7 +110,7 @@ function Editor({ resume }: { resume: Resume }) {
     } catch { setError("The Word file could not be made. Try again."); }
   };
   const blank = !resume.data.basics.email && !resume.data.sections.some((s) => s.items.some((i) => i.title || i.text));
-  const fill = (k: keyof typeof SAMPLES) => edit((d) => { const s = SAMPLES[k](); return { ...s, basics: { ...s.basics, name: d.basics.name || s.basics.name, title: d.basics.title || s.basics.title } }; });
+  const fill = (k: Who) => edit((d) => { const s = SAMPLES[k](); return { ...s, basics: { ...s.basics, name: d.basics.name || s.basics.name, title: d.basics.title || s.basics.title } }; });
   const example = exampleParts(resume.data);
   const { score, checks } = runChecks(resume);
   const blanks = checks.some((c) => c.id === "blanks" && !c.ok) && JSON.stringify(resume.data.sections).match(BLANK_IN_TEXT);
@@ -154,7 +154,7 @@ function Editor({ resume }: { resume: Resume }) {
             {open === "" && <div className="mb-5"><h1 className="font-head text-3xl font-semibold tracking-[-.025em]">{ready === parts.length ? "All filled in" : ready ? "Keep going" : "Let’s make it yours"}</h1><p className="mt-1 text-soft">{ready} of {parts.length} parts filled in<span className="hidden lg:inline">. You can also click any text on the page and type.</span></p><div className="mt-3 h-2.5 overflow-hidden rounded-full bg-sand" aria-hidden><div className="h-full origin-left rounded-full bg-ink transition-transform duration-500" style={{ transform: `scaleX(${ready / parts.length})` }} /></div></div>}
             {notice && <div role="status" className="mb-4 flex gap-3 rounded-2xl bg-lime/60 px-4 py-3.5"><p className="flex-1">{byAi ? <><b>Your first draft is ready.</b> Check every line, fill in the [blanks], and remove anything that is not true.</> : <><b>Your file is in.</b> Read through each section. Lines from unusual layouts sometimes land in the wrong place.</>}</p><button className="icon-btn" aria-label="Dismiss" onClick={() => setNotice(false)}><X className="size-5" /></button></div>}
             {open === "" && example.size > 0 && <ExampleNote edit={edit} />}
-            {blank && open === "" && <div className="mb-4 rounded-2xl bg-lilac/60 px-4 py-3.5"><b>Rather not start from an empty page?</b><p>Load an example and replace it with your own.</p><div className="mt-3 flex flex-wrap gap-2"><button className="btn btn-sm bg-white" onClick={() => fill("student")}>Student example</button><button className="btn btn-sm bg-white" onClick={() => fill("developer")}>Developer example</button></div></div>}
+            {blank && open === "" && <div className="mb-4 rounded-2xl bg-lilac/60 px-4 py-3.5"><b>Rather not start from an empty page?</b><p>Load an example and replace it with your own.</p><div className="mt-3 flex flex-wrap gap-2">{(Object.keys(SAMPLE_NAMES) as Who[]).map((k) => <button key={k} className="btn btn-sm bg-white" onClick={() => fill(k)}>{SAMPLE_NAMES[k]}</button>)}</div></div>}
             <AiPlace value={{ id, back: `/builder/${id}` }}><ContentPanel data={resume.data} edit={edit} open={open} setOpen={show} example={fresh} tips={checks.filter((c) => !c.ok && c.target === open)} finish={() => pick("score")} /></AiPlace>
           </>}
           {tab !== "write" && <div className="mb-5"><h1 className="font-head text-3xl font-semibold tracking-[-.025em]">{TITLES[tab][0]}</h1><p className="mt-1 text-soft">{TITLES[tab][1]}</p></div>}
