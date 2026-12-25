@@ -7,7 +7,7 @@ import { GlassBar } from "./GlassBar";
 import { Wordmark } from "./Logo";
 
 export const Logo = () => <Link href="/" aria-label={`${SITE.name}, home page`}><Wordmark /></Link>;
-const NAV = [["/templates", "Templates"], ["/create/ai", "Write with AI"], ["/checker", "Resume checker"], ["/pricing", "Pricing"], ["/dashboard", "My resumes"]];
+const NAV = [["/templates", "Templates"], ["/create/ai", "Write with AI"], ["/checker", "Checker"], ["/jobs", "Jobs"], ["/pricing", "Pricing"], ["/dashboard", "My resumes"]];
 export function SiteHeader() {
   return (
     <header className="wrap sticky top-0 z-[60] h-[76px] pt-2.5">
@@ -21,7 +21,7 @@ export function SiteHeader() {
   );
 }
 const FOOT = [
-  ["Make a resume", ["/create", "Step by step"], ["/create/ai", "Write with AI"], ["/checker", "Resume checker"], ["/import", "Import a resume"], ["/templates", "Templates"]],
+  ["Make a resume", ["/create", "Step by step"], ["/create/ai", "Write with AI"], ["/checker", "Resume checker"], ["/jobs", "Find jobs"], ["/import", "Import a resume"], ["/templates", "Templates"]],
   ["Your account", ["/dashboard", "My resumes"], ["/invite", "Invite friends"], ["/pricing", "Pricing"], ["/#questions", "Questions"], ["/contact", "Contact us"]],
   ["The small print", ["/privacy", "Privacy policy"], ["/terms", "Terms"], ["/refunds", "Refunds"]],
 ] as const;

@@ -123,7 +123,7 @@ test("what a payment unlocks", () => {
   assert.ok(accessTo(one, [], "a", 7 * day - 1).open); assert.equal(accessTo(one, [], "a", 1).until, 7 * day);
   const over = accessTo(one, [], "a", 7 * day); assert.ok(!over.unlocked && over.ended, "one resume lasts a week"); assert.ok(!accessTo(one, [], "b", 8 * day).ended);
   assert.ok(accessTo([...one, { ...one[0], orderId: "s2", paidAt: 9 * day }], [], "a", 10 * day).open, "paying again opens it again");
-  assert.deepEqual([PLANS.single.price, PLANS.pass.price, PLANS.pass.resumes, lasts("single"), lasts("pass")], [99, 240, 5, "1 week", "30 days"]);
+  assert.deepEqual([PLANS.single.price, PLANS.pass.price, PLANS.pass.resumes, lasts("single"), lasts("pass")], [29, 119, 5, "1 week", "30 days"]);
   assert.ok(!accessTo(one, [], "b", 1).unlocked);
   assert.ok(accessTo([pass("p")], [], "b", 30 * day - 1).unlocked); assert.ok(!accessTo([pass("p")], [], "b", 30 * day).unlocked);
   assert.deepEqual(accessTo(one, [], "b", 1).covered, { a: 7 * day }, "the other resume knows what the plan covers"); assert.ok(accessTo([...one, { orderId: "s2", plan: "single", resumeId: "b", paidAt: 1 }], [], "b", 2).open, "paying for the second opens it");
@@ -133,7 +133,7 @@ test("what a payment unlocks", () => {
   assert.equal(accessTo([pass("q", 5), pass("p")], full, "new", 6).from, "q", "a second pass adds more");
 });
 test("points take 1% off each, up to the limit", () => {
-  assert.deepEqual(priceWith("single", 2), { used: 2, paise: 9702 }); assert.deepEqual(priceWith("pass", 500), { used: 20, paise: 19200 }); assert.deepEqual(priceWith("pass", -4), { used: 0, paise: 24000 });
+  assert.deepEqual(priceWith("single", 2), { used: 2, paise: 2842 }); assert.deepEqual(priceWith("pass", 500), { used: 20, paise: 9520 }); assert.deepEqual(priceWith("pass", -4), { used: 0, paise: 11900 });
   assert.equal(rupees(2842), "₹28.42"); assert.equal(rupees(2900), "₹29"); assert.equal(rupees(2610), "₹26.10");
   assert.ok(isCode("abcd2345")); assert.ok(!isCode("abcd2345; x")); assert.ok(!isCode(undefined));
 });

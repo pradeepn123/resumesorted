@@ -18,6 +18,7 @@ In VS Code, open Source Control (the branch icon on the left), press **Publish B
 3. Fill in what it asks for:
    - `DATABASE_URL`: the Neon connection string
    - `GROQ_API_KEY`: a new key from console.groq.com/keys
+   - `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`: for the Jobs page, from developer.adzuna.com. Its terms need the page to stay free and open to everyone, with the Adzuna label on every job
    - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: copy both from `.env.local`
    - `NEXT_PUBLIC_CONTACT_EMAIL`: an address visitors may see. It is shown on public pages.
 4. Press **Apply**. When it finishes, Render shows the address, such as `https://resumesortedapp.onrender.com`.

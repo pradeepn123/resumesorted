@@ -161,10 +161,12 @@ export function fixText(d: ResumeData, text: string, fix: string): ResumeData {
   const lines = (v: string) => (text.replace(/[.!]+$/, "") === fix.replace(/[.!]+$/, "") ? v.split("\n").map((l) => (splitLines(l)[0] === text ? l.replace(text, () => fix) : l)).join("\n") : put(v));
   return { basics: { ...d.basics, title: put(d.basics.title) }, sections: d.sections.map((s) => ({ ...s, items: s.items.map((i) => ({ ...i, title: put(i.title), text: lines(i.text) })) })) };
 }
+/** Months worked. Jobs held at the same time count once. */
+export const monthsInJobs = (jobs: Item[], now = new Date()) => new Set(jobs.flatMap((i) => { const a = monthOf(i.start, false, now), z = monthOf(i.end, true, now); return a === null || z === null || z < a || z - a > 720 ? [] : Array.from({ length: z - a + 1 }, (_, n) => a + n); })).size;
 /** The details an application form would try to fill in from this resume. */
 export function readOut(d: ResumeData, now = new Date()): [string, string][] {
   const b = d.basics, of = (t: string) => d.sections.filter((s) => s.type === t).flatMap((s) => s.items).filter(itemHasContent), jobs = of("experience"), study = of("education")[0], skills = of("skills").flatMap((i) => splitSkills(i.text));
-  const months = new Set(jobs.flatMap((i) => { const a = monthOf(i.start, false, now), z = monthOf(i.end, true, now); return a === null || z === null || z < a || z - a > 720 ? [] : Array.from({ length: z - a + 1 }, (_, n) => a + n); })).size, years = Math.round(months / 12);
+  const months = monthsInJobs(jobs, now), years = Math.round(months / 12);
   return [["Name", b.name], ["Email", b.email], ["Phone", b.phone], ["Place", b.location], ["Links", [b.linkedin, b.github, b.website].filter(Boolean).join(", ")], ["Job title", b.title], ["Latest job", jobs[0] ? [jobs[0].title, jobs[0].subtitle].filter(Boolean).join(", ") : ""], ["Time in jobs", months ? (months < 12 ? many(months, "month") : `about ${many(years, "year")}`) : ""], ["Education", study ? [study.title, study.field, study.subtitle].filter(Boolean).join(", ") : ""], ["Skills", skills.length ? `${skills.length}: ${skills.slice(0, 8).join(", ")}${skills.length > 8 ? " and more" : ""}` : ""]];
 }
 /** Where on the uploaded pages a finding sits. */

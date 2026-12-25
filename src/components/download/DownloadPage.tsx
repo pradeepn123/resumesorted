@@ -137,6 +137,7 @@ function Checkout({ resume, google }: { resume: Resume; google: GoogleState }) {
                 </div>
               ); })}
             </div>
+            {can && <Link className="btn btn-line mt-4 w-full" href={`/jobs?resume=${id}`}>Find jobs that fit this resume</Link>}
             {!can && !loading && <p className="mt-4 text-center text-[15px] text-soft">The buttons work as soon as you have {loggedIn ? "paid" : "logged in and paid"}.</p>}
           </Step></div>
         </div>

@@ -27,7 +27,7 @@ test("order, confirmation and webhook unlock only what was bought", async () => 
   assert.equal((await order(req(a, { plan: "toString", resumeId: "r1" }))).status, 400);
   assert.equal((await order(req(b, { plan: "single", resumeId: "r1" }))).status, 409);
   const { orderId } = await (await order(req(a, { plan: "single", resumeId: "r1", amount: 1 }))).json();
-  assert.equal(sent!.amount, 9900);
+  assert.equal(sent!.amount, 2900);
   assert.equal((await pay.access(a.id, "r1")).unlocked, false);
   assert.equal((await verify(req(a, { orderId, paymentId: "p1", signature: hmac("wrong", `${orderId}|p1`) }))).status, 400);
   assert.equal((await verify(req(b, { orderId, paymentId: "p1", signature: hmac("sec", `${orderId}|p1`) }))).status, 404);
@@ -52,8 +52,8 @@ test("order, confirmation and webhook unlock only what was bought", async () => 
   await auth.api.signInEmail({ body: { email: "a@example.com", password: "password 1" }, headers: new Headers({ cookie: `resumesorted-invite=${code}` }), asResponse: true });
   assert.equal(await points(b.id), 2); assert.equal(await points(c.id), 2); assert.equal((await wallet(b.id)).friends, 1);
   await db.insertInto("resume").values({ userId: b.id, id: "b0", body: "{}" as never, updatedAt: "1" }).execute();
-  const full = await (await order(req(b, { plan: "pass", resumeId: "b0", usePoints: false }))).json(); assert.equal(full.amount, 24000);
-  const less = await (await order(req(b, { plan: "pass", resumeId: "b0", points: 90 }))).json(); assert.equal(sent!.amount, 23520);
+  const full = await (await order(req(b, { plan: "pass", resumeId: "b0", usePoints: false }))).json(); assert.equal(full.amount, 11900);
+  const less = await (await order(req(b, { plan: "pass", resumeId: "b0", points: 90 }))).json(); assert.equal(sent!.amount, 11662);
   assert.equal(await points(b.id), 2, "an unpaid order uses nothing");
   assert.equal((await verify(req(b, { orderId: less.orderId, paymentId: "p3", signature: hmac("sec", `${less.orderId}|p3`) }))).status, 200);
   assert.equal(await points(b.id), 0); assert.equal((await wallet(b.id)).spent, 2);
