@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { isCode, REWARDS, type Wallet } from "../rewards";
 import { db } from "./db";
-import { mailReady } from "./mail";
+import { mustConfirm } from "./mail";
 
 const LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"; // none that look alike
 const newCode = () => Array.from({ length: 8 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
@@ -28,7 +28,7 @@ export async function points(userId: string) {
     db.selectFrom("payment").select("points").where("userId", "=", userId).where("paidAt", "is not", null).execute(),
   ]);
   // A made-up email address earns nothing once the site can send confirmation emails.
-  const real = mailReady ? friends.filter((f) => f.emailVerified).length : friends.length;
+  const real = mustConfirm ? friends.filter((f) => f.emailVerified).length : friends.length;
   const earned = real * REWARDS.perFriend + (invited ? REWARDS.welcome : 0), spent = paid.reduce((n, p) => n + p.points, 0);
   return { friends: real, waiting: friends.length - real, earned, spent, points: Math.max(0, earned - spent) };
 }

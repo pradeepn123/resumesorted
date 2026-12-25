@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { authClient, safeNext, useSession } from "@/lib/auth-client";
 import { REWARDS } from "@/lib/rewards";
+import { SITE } from "@/lib/site";
 import type { GoogleState } from "@/lib/server/auth";
 import { GoogleButton, googleError } from "./GoogleButton";
 
@@ -17,7 +18,7 @@ const COPY: Record<Mode, { title: string; note: string; button: string }> = {
 const Input = ({ label, name, type = "text", auto, hint, min }: { label: string; name: string; type?: string; auto: string; hint?: string; min?: number }) => (
   <div><label className="label" htmlFor={name}>{label}</label><input id={name} name={name} type={type} required minLength={min} maxLength={type === "password" ? 128 : 200} autoComplete={auto} aria-describedby={hint && `${name}-h`} className="field !py-3" />{hint && <p id={`${name}-h`} className="mt-1 text-sm text-soft">{hint}</p>}</div>
 );
-export function AuthForm({ mode, google, mail, invited }: { mode: Mode; google: GoogleState; mail: boolean; invited?: boolean }) {
+export function AuthForm({ mode, google, mail, confirm, invited }: { mode: Mode; google: GoogleState; mail: boolean; confirm: boolean; invited?: boolean }) {
   const q = useSearchParams(), next = safeNext(q.get("next")), token = q.get("token") ?? "";
   const [busy, setBusy] = useState(false), [error, setError] = useState(q.get("google") ? googleError(q.get("error")) : q.get("error") ? "That link has expired or was already used. Ask for a new one." : ""), [done, setDone] = useState<ReactNode>(null);
   const keep = q.get("next") ? `?next=${encodeURIComponent(next)}` : "";
@@ -38,12 +39,12 @@ export function AuthForm({ mode, google, mail, invited }: { mode: Mode; google: 
         setError(r.error.status === 429 ? "Too many tries. Wait a minute and try again."
           : /INVALID_EMAIL_OR_PASSWORD/.test(code) ? "That email and password do not match. Check both, or reset your password."
           : /USER_ALREADY_EXISTS/.test(code) ? "An account with this email exists already. Log in instead."
-          : /EMAIL_NOT_VERIFIED/.test(code) ? "Confirm your email first. We sent you a link when you signed up."
+          : /EMAIL_NOT_VERIFIED/.test(code) ? "Confirm your email first. We just sent you a new link."
           : /INVALID_TOKEN/.test(code) ? "That link has expired or was already used. Ask for a new one."
           : r.error.message || "Something went wrong. Try again.");
-      } else if (mode === "forgot") setDone(mail ? <>If {email} has an account, a link is on its way. It works for one hour.</> : <>Email is not set up on this site yet. While developing, the link is printed in the terminal running the site.</>);
+      } else if (mode === "forgot") setDone(mail ? <>If {email} has an account, a link is on its way. It works for one hour. If you do not see it, look in your spam folder.</> : process.env.NODE_ENV === "production" ? <>We cannot send reset links yet. If your email is a Google account, <Link className="font-semibold underline" href="/login">log in with Google</Link> instead. Otherwise write to {SITE.email}.</> : <>Email is not set up yet. While developing, the link is printed in the terminal running the site.</>);
       else if (mode === "reset") setDone(<>Your new password is saved. <Link className="font-semibold underline" href="/login">Log in</Link></>);
-      else if (mode === "signup" && mail) setDone(<>Almost done. We sent a link to {email}. Open it to finish.</>);
+      else if (mode === "signup" && confirm) setDone(<>Almost done. We sent a link to {email}. Open it to finish.</>);
       else { window.location.assign(next); return; }
     } catch { setError("The site could not be reached. Check your connection and try again."); }
     setBusy(false);

@@ -3,7 +3,7 @@ import { getMigrations } from "better-auth/db/migration";
 import { COOKIE } from "../rewards";
 import { SITE } from "../site";
 import { db, migrate, ready } from "./db";
-import { mailReady, sendMail } from "./mail";
+import { mustConfirm, sendMail } from "./mail";
 import { joined } from "./rewards";
 
 const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, NODE_ENV } = process.env;
@@ -40,12 +40,14 @@ const options = {
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
-    requireEmailVerification: mailReady,
+    requireEmailVerification: mustConfirm,
     revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url }) => { await sendMail(user.email, `Reset your ${SITE.name} password`, `Open this link to choose a new password:\n${url}\n\nIt works for one hour. If you did not ask for this, ignore this email.`); },
   },
   emailVerification: {
-    sendOnSignUp: mailReady,
+    sendOnSignUp: mustConfirm,
+    // Accounts made before email was set up never got a link, so logging in sends one.
+    sendOnSignIn: mustConfirm,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => { await sendMail(user.email, `Confirm your ${SITE.name} email`, `Open this link to finish creating your account:\n${url}`); },
   },
