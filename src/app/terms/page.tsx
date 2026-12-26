@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 import { Legal } from "@/components/site/Legal";
 import { lasts, PLANS } from "@/lib/plans";
 import { REWARDS } from "@/lib/rewards";
 import { SITE } from "@/lib/site";
-export const metadata: Metadata = { title: "Terms" };
+import { seo } from "@/lib/seo";
+export const metadata = seo({ title: "Terms", description: "The terms for using ResumeSorted to build and download resumes.", path: "/terms" });
 // A starting point. Have a lawyer review it before you take payments.
 export default function Page() { return <Legal title="Terms" parts={[
   ["Your resume is yours", "You own what you write. We store it only so you can use it here."],

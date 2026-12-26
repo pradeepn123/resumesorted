@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
 import { Legal } from "@/components/site/Legal";
 import { SITE } from "@/lib/site";
-export const metadata: Metadata = { title: "Refunds and delivery" };
+import { seo } from "@/lib/seo";
+export const metadata = seo({ title: "Refunds and delivery", description: "How ResumeSorted delivers your resume download, and when you can get a refund.", path: "/refunds" });
 // A starting point that matches the terms page. Decide what you want to promise before you take payments.
 export default function Page() { return <Legal title="Refunds and delivery" parts={[
   ["What you get", "You pay to download a resume you made here, as a PDF and a Word file. Nothing is sent by post."],

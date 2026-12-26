@@ -22,6 +22,7 @@ export function SiteHeader() {
 }
 const FOOT = [
   ["Make a resume", ["/create", "Step by step"], ["/create/ai", "Write with AI"], ["/checker", "Resume checker"], ["/jobs", "Find jobs"], ["/import", "Import a resume"], ["/templates", "Templates"]],
+  ["Resume help", ["/resume-examples", "Resume examples"], ["/resume-format-for-freshers", "Format for freshers"], ["/ats-friendly-resume", "ATS-friendly resume"]],
   ["Your account", ["/dashboard", "My resumes"], ["/invite", "Invite friends"], ["/pricing", "Pricing"], ["/#questions", "Questions"], ["/contact", "Contact us"]],
   ["The small print", ["/privacy", "Privacy policy"], ["/terms", "Terms"], ["/refunds", "Refunds"]],
 ] as const;
@@ -31,7 +32,7 @@ export function SiteFooter({ start = true }: { start?: boolean }) {
     <footer className="wrap pb-[clamp(14px,2vw,28px)]">
       <div className="panel overflow-clip bg-white">
         {start && <div className="inner pt-[clamp(24px,3.4vw,48px)]"><JobStart /></div>}
-        <div className="inner grid grid-cols-2 gap-x-5 gap-y-9 py-[clamp(36px,5vw,72px)] sm:grid-cols-3 sm:gap-10 lg:grid-cols-[1.7fr_1fr_1fr_1fr]">
+        <div className="inner grid grid-cols-2 gap-x-5 gap-y-9 py-[clamp(36px,5vw,72px)] sm:grid-cols-3 sm:gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
           <div className="col-span-2 sm:col-span-3 lg:col-span-1"><p className="font-head max-w-[13em] text-[clamp(24px,2.2vw,32px)] font-semibold leading-tight tracking-[-.02em]">{SITE.tagline}</p></div>
           {FOOT.map(([t, ...links]) => <div key={t} className="group/list max-sm:last:col-span-2"><h2 className="text-[15px] text-soft">{t}</h2><ul className="mt-3 space-y-0.5 max-sm:group-last/list:flex max-sm:group-last/list:flex-wrap max-sm:group-last/list:gap-x-6 max-sm:group-last/list:space-y-0 sm:space-y-1.5">{links.map(([h, l]) => <li key={h}><Link className="nav-link inline-block py-1.5 text-[17px] sm:py-0.5 font-medium" href={h}>{l}</Link></li>)}</ul></div>)}
         </div>

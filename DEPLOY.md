@@ -45,6 +45,16 @@ Until this is done, visitors can build resumes but **cannot download them**.
 - **Legal pages.** Have someone qualified read `/privacy`, `/terms` and `/refunds`.
 - **AI limit.** Groq's free plan allows 100 requests a day for the whole site.
 
+## 6. Show up in Google
+
+1. Open search.google.com/search-console and add a property. Choose **URL prefix** and enter your full site address.
+2. Pick **HTML tag**. Copy only the code inside `content="..."`.
+3. In Render, add it as `GOOGLE_SITE_VERIFICATION`, then deploy the latest commit. Go back and press **Verify**.
+4. Open **Sitemaps** and submit `sitemap.xml`.
+5. Paste the home page and the main guides into **URL inspection** and press **Request indexing**.
+
+If you buy a domain later, do this again for the new address. New pages people can find need `seo(...)`, private ones need `hidden(...)`, both in `src/lib/seo.ts`. Job examples are in `src/lib/examples.ts`.
+
 ## Later changes
 
 Commit and push. Render updates the site by itself.

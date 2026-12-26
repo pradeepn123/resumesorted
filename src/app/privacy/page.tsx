@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
 import { Legal } from "@/components/site/Legal";
 import { SITE } from "@/lib/site";
-export const metadata: Metadata = { title: "Privacy policy" };
+import { seo } from "@/lib/seo";
+export const metadata = seo({ title: "Privacy policy", description: "What ResumeSorted stores, why, and how to delete your resumes and account.", path: "/privacy" });
 // Describes what the code does today. Have a lawyer review it, and update it when you add analytics or AI.
 export default function Page() { return <Legal title="Privacy policy" parts={[
   ["What we keep", "If you create an account: your name, your email, a scrambled form of your password that cannot be read back, the resumes you save, and the name on a resume when you first download it. If you log in with Google, Google gives us your name, email and profile picture instead of a password. We also keep a record of where you are logged in, including the IP address and browser type, to keep the account secure."],

@@ -1,5 +1,4 @@
 import { CreditCard, RotateCcw, ShieldCheck } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/site/Chrome";
 import { Compare } from "@/components/site/Compare";
@@ -10,9 +9,10 @@ import { Title } from "@/components/site/Seen";
 import { AI_FREE, DRAFT_COST } from "@/lib/ai";
 import { lasts, PLANS } from "@/lib/plans";
 import { REWARDS } from "@/lib/rewards";
+import { seo } from "@/lib/seo";
 
 const { single, pass } = PLANS;
-export const metadata: Metadata = { title: "Pricing", description: `Build your resume free. Pay ₹${single.price} once to download it. No subscription.` };
+export const metadata = seo({ title: "Pricing", description: `Build your resume free. Pay ₹${single.price} once to download it. No subscription.`, path: "/pricing" });
 /** From this many resumes, the pass costs less than paying for each. */
 const WORTH = Math.floor(pass.price / single.price) + 1;
 const TRUST = [

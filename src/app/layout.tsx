@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { EB_Garamond, IBM_Plex_Mono, IBM_Plex_Sans, Kalam, Lato, Manrope, Mona_Sans, Onest, Poppins, Source_Serif_4 } from "next/font/google";
+import { HOME } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { SyncProvider } from "@/components/auth/SyncProvider";
 import { InviteCatcher } from "@/components/site/Invite";
@@ -19,6 +20,9 @@ const poppins = Poppins({ subsets: ["latin"], weight: ["400", "600", "700"], var
 const garamond = EB_Garamond({ subsets: ["latin"], variable: "--font-garamond", preload: false });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(HOME),
+  /** The code Google Search Console gives you, to prove the site is yours. */
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
   title: { default: `${SITE.name}: ${SITE.tagline}`, template: `%s | ${SITE.name}` },
   description: "Build a resume in your browser. Import a PDF, Word or Excel file, pick a template, and download a PDF or Word copy.",
 };

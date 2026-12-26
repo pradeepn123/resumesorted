@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "@/components/site/Chrome";
 import { ImportZone } from "@/components/site/ImportZone";
 import { PageTop } from "@/components/site/PageTop";
 import { PlanNote } from "@/components/site/plan";
-export const metadata: Metadata = { title: "Import a resume or LinkedIn profile", description: "Bring in a PDF, Word, Excel or text resume, or your LinkedIn profile, and edit it in a new design." };
+import { seo } from "@/lib/seo";
+export const metadata = seo({ title: "Import a resume or LinkedIn profile", description: "Turn your LinkedIn profile or an old PDF, Word or Excel resume into a new design. Import it free, check each section and edit it online.", path: "/import" });
 const LINKEDIN = ["Open your own profile on LinkedIn on a computer.", "Under your name, choose Resources (or More), then Save to PDF.", "Add that file here."];
 const NEXT = [["We sort it", "Jobs, studies, projects and skills go into their own sections."], ["You check it", "Read each section. Unusual layouts can put a line in the wrong place."], ["You restyle it", "Try any template without typing anything again."]];
 export default function Page() {

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
-import { siteUrl } from "@/lib/server/auth";
+import { HOME } from "@/lib/seo";
 export const dynamic = "force-dynamic";
+/** Private pages say "noindex" themselves. Blocking them here would stop Google from reading that. */
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/builder/", "/download/", "/dashboard", "/account", "/reset-password"] }, sitemap: `${siteUrl ?? ""}/sitemap.xml` };
+  return { rules: { userAgent: "*", allow: "/", disallow: ["/api/"] }, sitemap: `${HOME}/sitemap.xml` };
 }

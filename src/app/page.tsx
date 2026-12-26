@@ -5,8 +5,18 @@ import { FollowButton, Hero } from "@/components/site/Hero";
 import { Questions, type Question } from "@/components/site/Questions";
 import { Story } from "@/components/site/Story";
 import { Wheel } from "@/components/site/Wheel";
+import { JsonLd } from "@/components/site/JsonLd";
 import { AI_FREE, DRAFT_COST } from "@/lib/ai";
 import { lasts, PLANS } from "@/lib/plans";
+import { HOME, seo } from "@/lib/seo";
+import { SITE } from "@/lib/site";
+
+export const metadata = seo({ title: `Online resume builder with AI and ATS check | ${SITE.name}`, whole: true, path: "/", description: `Build a resume online with AI help, 20 templates and a free ATS check. For freshers and experienced people. Free to build, ₹${PLANS.single.price} to download.` });
+const ABOUT = { "@context": "https://schema.org", "@graph": [
+  { "@type": "Organization", "@id": `${HOME}/#org`, name: SITE.name, url: HOME, logo: `${HOME}/logo.png` },
+  { "@type": "WebSite", "@id": `${HOME}/#site`, name: SITE.name, url: HOME, inLanguage: "en-IN", publisher: { "@id": `${HOME}/#org` } },
+  { "@type": "WebApplication", name: SITE.name, url: HOME, applicationCategory: "BusinessApplication", operatingSystem: "Any", description: "Online resume builder with AI writing help, templates and a resume checker.", offers: Object.values(PLANS).map((p) => ({ "@type": "Offer", price: p.price, priceCurrency: "INR", url: `${HOME}/pricing` })), publisher: { "@id": `${HOME}/#org` } },
+] };
 
 const ASKED: Question[] = [
   { ask: "Is it free?", short: "Free to build. Pay once to download.", more: `Building, checking and saving cost nothing. Downloading costs ₹${PLANS.single.price} for one resume for ${lasts("single")}, or ₹${PLANS.pass.price} for up to ${PLANS.pass.resumes} resumes for ${lasts("pass")}. You pay once and nothing renews.`, go: ["/pricing", "See pricing"] },
@@ -19,6 +29,7 @@ const ASKED: Question[] = [
 export default function Home() {
   return (
     <div className="overflow-clip pb-[84px] md:pb-0">
+      <JsonLd data={ABOUT} />
       <SiteHeader />
       <main>
         <Hero />
