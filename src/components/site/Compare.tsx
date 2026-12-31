@@ -9,10 +9,12 @@ const every = (label: string) => [label, true, true, true] as const;
 const ROWS: readonly (readonly [string, string | boolean, string | boolean, string | boolean])[] = [
   every("Make and edit unlimited resumes"),
   every(`Try all ${TEMPLATES.length} templates, colours and fonts`),
+  every("Write a matching cover letter"),
   every("Import from PDF, Word, Excel or LinkedIn"),
   every("Score, ATS check and job ad matching"),
   every("No watermark"),
   ["Download as PDF and Word", false, "1 template", `${pass.templates} templates`],
+  ["Download the matching cover letter", false, true, true],
   ["Edit and download again", false, `For ${lasts("single")}`, `For ${lasts("pass")}`],
   ["AI requests", `${AI_FREE}`, `+${single.ai}`, `+${pass.ai}`],
   ["Renews by itself", "Never", "Never", "Never"],

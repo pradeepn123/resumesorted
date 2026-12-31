@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, type CSSProperties, type ReactNode } from "react";
 import type { Spot } from "@/lib/edit-text";
 import { headOf } from "@/lib/arrange";
+import { paragraphs } from "@/lib/letter";
 import { photoShape, SIDE_TYPES, type Template } from "@/lib/templates";
 import { dateRange, itemHasContent, itemTitle, prettyUrl, safeUrl, splitLines, splitSkills, type Basics, type Item, type Resume, type Section } from "@/lib/types";
 
@@ -40,9 +41,9 @@ const contactList = (b: Basics, icons?: boolean) => ([
   ["person", b.licence && `Driving licence: ${b.licence}`],
 ] as [keyof typeof ICONS, ReactNode][]).filter(([, v]) => v).map(([k, v]) => <>{icons && <svg className="rz-icon" viewBox="0 0 24 24" aria-hidden><path d={ICONS[k]} /></svg>}<span>{v}</span></>);
 
-const Name = ({ b }: { b: Basics }) => (
+const Name = ({ b, t }: { b: Basics; t: Template }) => (
   <>
-    <div className={`rz-name${b.name ? "" : " rz-ghost"}`}>{b.name ? <T v={b.name} spot={{ at: "basics", key: "name" }} /> : "Your name"}</div>
+    <div className={`rz-name${b.name ? "" : " rz-ghost"}`} style={{ "--rz-fit": Math.min(1, (t.word ?? 99) / Math.max(1, ...b.name.split(/\s+/).map((w) => w.length))) } as CSSProperties}>{b.name ? <T v={b.name} spot={{ at: "basics", key: "name" }} /> : "Your name"}</div>
     {b.title && <div className="rz-role"><T v={b.title} spot={{ at: "basics", key: "title" }} /></div>}
   </>
 );
@@ -57,7 +58,7 @@ export function Header({ r, t }: { r: Resume; t: Template }) {
   return (
     <header className={`rz-header rz-h-${t.header}${h.placed ? ` rz-placed rz-at-${at} rz-tx-${h.text.x}` : ""}`} style={h.placed ? { "--py": `${h.photo.y}px`, "--ty": `${h.text.y}px` } as CSSProperties : undefined}>
       <Photo r={r} />
-      <div className="rz-id" data-part="text"><Name b={b} /></div>
+      <div className="rz-id" data-part="text"><Name b={b} t={t} /></div>
       <div className="rz-contact" data-part="text">{contactList(b, t.icons).map((c, i) => <span key={i}>{c}</span>)}</div>
       {h.placed && low > 0 && t.header !== "strip" && <div className="rz-low" style={{ height: low }} />}
     </header>
@@ -88,10 +89,10 @@ function entryBlocks(s: Section, i: Item, t: Template, side: boolean, first: boo
   ];
 }
 
-function sectionBlocks(s: Section, t: Template, side: boolean): Block[] {
+function sectionBlocks(s: Section, t: Template, side: boolean, n?: number): Block[] {
   const items = s.items.filter(itemHasContent);
   if (!s.visible || !items.length) return [];
-  const out: Block[] = [{ key: `${s.id}-t`, section: s.id, keep: true, node: <h2 className={`rz-heading rz-hd-${side ? `side rz-hds-${t.heading}` : t.heading}`}><span><T v={s.title} spot={{ at: "section", id: s.id }} /></span></h2> }];
+  const out: Block[] = [{ key: `${s.id}-t`, section: s.id, keep: true, node: <h2 className={`rz-heading rz-hd-${side ? `side rz-hds-${t.heading}` : t.heading}`} data-n={t.heading === "number" && !side ? n : undefined}><span><T v={s.title} spot={{ at: "section", id: s.id }} /></span></h2> }];
   const push = (key: string, node: ReactNode) => out.push({ key, section: s.id, keep: false, node });
   if (s.type === "summary") items.forEach((i) => i.text.split("\n").filter((x) => x.trim()).forEach((p, n) => push(`${i.id}-${n}`, <p className="rz-p"><T v={p} spot={{ at: "item", section: s.id, id: i.id, key: "text", line: n }} /></p>)));
   else if (s.type === "skills") items.forEach((i) => push(i.id, (
@@ -107,11 +108,11 @@ function sectionBlocks(s: Section, t: Template, side: boolean): Block[] {
   return out;
 }
 
-export function buildBlocks(r: Resume, t: Template): { main: Block[]; side: Block[] } {
-  const b = r.data.basics, two = t.layout !== "single";
-  const main: Block[] = [], side: Block[] = [], h = headOf(r.design);
+/** The name, photo and contact details, for templates that keep them in the columns. */
+function topBlocks(r: Resume, t: Template): { main: Block[]; side: Block[] } {
+  const b = r.data.basics, main: Block[] = [], side: Block[] = [], h = headOf(r.design);
   if (t.header === "sidebar") {
-    main.push({ key: "name", section: "basics", part: "text", keep: false, node: <div className={`rz-h-main rz-al-${h.text.x}`} style={h.text.y ? { paddingTop: h.text.y } : undefined}><Name b={b} /></div> });
+    main.push({ key: "name", section: "basics", part: "text", keep: false, node: <div className={`rz-h-main rz-al-${h.text.x}`} style={h.text.y ? { paddingTop: h.text.y } : undefined}><Name b={b} t={t} /></div> });
     if (hasPhoto(r)) side.push({ key: "photo", section: "basics", part: "photo", keep: false, node: h.placed && r.design.photoAt ? <div className={`rz-spot rz-spot-${h.photo.x}`} style={{ paddingTop: h.photo.y }}><Photo r={r} /></div> : <Photo r={r} /> });
     const c = contactList(b, t.icons);
     if (c.length) side.push(
@@ -119,6 +120,29 @@ export function buildBlocks(r: Resume, t: Template): { main: Block[]; side: Bloc
       ...c.map((n, i) => ({ key: `contact-${i}`, section: "basics", part: "contact", keep: false, node: <div className="rz-cline">{n}</div> })),
     );
   }
-  for (const s of r.data.sections) (two && SIDE_TYPES.includes(s.type) ? side : main).push(...sectionBlocks(s, t, two && SIDE_TYPES.includes(s.type)));
+  return { main, side };
+}
+/** Letters read across the page, so only a column that holds the photo and contact details stays. */
+export const letterLook = (t: Template): Template => (t.header === "sidebar" ? t : { ...t, layout: "single" });
+export function letterBlocks(r: Resume, t: Template): { main: Block[]; side: Block[] } {
+  const { main, side } = topBlocks(r, t), l = r.data.letter, body = paragraphs(l?.body ?? "");
+  const push = (key: string, node: ReactNode, keep = false) => main.push({ key: `letter-${key}`, section: `letter-${key.split("-")[0]}`, keep, node });
+  if (l?.date) push("date", <p className="rz-l-date">{l.date}</p>, true);
+  const to = [l?.manager, l?.company, l?.place].filter(Boolean);
+  if (to.length) push("to", <div className="rz-l-to">{to.map((x, i) => <p key={i} className={i ? undefined : "rz-title"}>{x}</p>)}</div>, true);
+  if (l?.job) push("job", <p className="rz-l-job">{l.job}</p>, true);
+  if (l?.greeting) push("greeting", <p className="rz-l-p">{l.greeting}</p>, true);
+  if (body.length) body.forEach((p, i) => push(`body-${i}`, <p className="rz-l-p">{p}</p>)); else push("body", <p className="rz-l-p rz-ghost">Your letter appears here as you write it.</p>);
+  push("closing", <div className="rz-l-end">{l?.closing && <p>{l.closing}</p>}<p className="rz-l-sign">{r.data.basics.name}</p></div>);
+  return { main, side };
+}
+export function buildBlocks(r: Resume, t: Template): { main: Block[]; side: Block[] } {
+  const two = t.layout !== "single", { main, side } = topBlocks(r, t);
+  let n = 1;
+  for (const s of r.data.sections) {
+    const aside = two && SIDE_TYPES.includes(s.type), made = sectionBlocks(s, t, aside, n);
+    if (made.length && !aside) n++;
+    (aside ? side : main).push(...made);
+  }
   return { main, side };
 }

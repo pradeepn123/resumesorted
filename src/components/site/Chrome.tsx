@@ -7,21 +7,21 @@ import { GlassBar } from "./GlassBar";
 import { Wordmark } from "./Logo";
 
 export const Logo = () => <Link href="/" aria-label={`${SITE.name}, home page`}><Wordmark /></Link>;
-const NAV = [["/templates", "Templates"], ["/create/ai", "Write with AI"], ["/checker", "Checker"], ["/jobs", "Jobs"], ["/pricing", "Pricing"], ["/dashboard", "My resumes"]];
+const NAV = [["/templates", "Templates"], ["/cover-letter", "Cover letters"], ["/create/ai", "Write with AI"], ["/checker", "Checker"], ["/jobs", "Jobs"], ["/pricing", "Pricing"], ["/dashboard", "My resumes"]];
 export function SiteHeader() {
   return (
     <header className="wrap sticky top-0 z-[60] h-[76px] pt-2.5">
       <GlassBar>
         <Logo />
-        <div className="mx-auto hidden gap-x-4 whitespace-nowrap font-medium lg:flex xl:gap-x-7">{NAV.map(([h, l]) => <Link key={h} className="nav-link py-2" href={h}>{l}</Link>)}</div>
-        <div className="ml-auto lg:ml-0"><UserMenu /></div>
-        <details className="group relative lg:hidden"><summary className="grid size-10 cursor-pointer list-none place-items-center rounded-full bg-white/60 group-open:bg-white [&::-webkit-details-marker]:hidden" aria-label="Menu"><Menu className="size-5" /></summary><div className="paper card absolute right-0 top-[54px] w-64 p-3 text-ink">{NAV.map(([h, l]) => <Link key={h} className="block rounded-xl px-4 py-3 text-lg font-medium hover:bg-cream" href={h}>{l}</Link>)}</div></details>
+        <div className="mx-auto hidden gap-x-4 whitespace-nowrap font-medium min-[1140px]:flex xl:gap-x-7">{NAV.map(([h, l]) => <Link key={h} className="nav-link py-2" href={h}>{l}</Link>)}</div>
+        <div className="ml-auto min-[1140px]:ml-0"><UserMenu /></div>
+        <details className="group relative min-[1140px]:hidden"><summary className="grid size-10 cursor-pointer list-none place-items-center rounded-full bg-white/60 group-open:bg-white [&::-webkit-details-marker]:hidden" aria-label="Menu"><Menu className="size-5" /></summary><div className="paper card absolute right-0 top-[54px] w-64 p-3 text-ink">{NAV.map(([h, l]) => <Link key={h} className="block rounded-xl px-4 py-3 text-lg font-medium hover:bg-cream" href={h}>{l}</Link>)}</div></details>
       </GlassBar>
     </header>
   );
 }
 const FOOT = [
-  ["Make a resume", ["/create", "Step by step"], ["/create/ai", "Write with AI"], ["/checker", "Resume checker"], ["/jobs", "Find jobs"], ["/import", "Import a resume"], ["/templates", "Templates"]],
+  ["Make a resume", ["/create", "Step by step"], ["/create/ai", "Write with AI"], ["/checker", "Resume checker"], ["/jobs", "Find jobs"], ["/import", "Import a resume"], ["/templates", "Templates"], ["/cover-letter", "Cover letters"]],
   ["Resume help", ["/resume-examples", "Resume examples"], ["/resume-format-for-freshers", "Format for freshers"], ["/ats-friendly-resume", "ATS-friendly resume"]],
   ["Your account", ["/dashboard", "My resumes"], ["/invite", "Invite friends"], ["/pricing", "Pricing"], ["/#questions", "Questions"], ["/contact", "Contact us"]],
   ["The small print", ["/privacy", "Privacy policy"], ["/terms", "Terms"], ["/refunds", "Refunds"]],

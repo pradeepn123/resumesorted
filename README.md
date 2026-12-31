@@ -13,7 +13,8 @@ A resume builder for everyone, built with Next.js, TypeScript and Tailwind CSS.
 | --- | --- |
 | `src/lib/site.ts` | Site name and tagline |
 | `src/lib/types.ts` | The resume data model |
-| `src/lib/templates.ts` | The 20 templates; add one here |
+| `src/lib/templates.ts` | The 28 templates; add one here |
+| `src/lib/letter.ts` | Cover letters: examples, and the first version made without AI |
 | `src/app/resume.css` | How resumes look, on screen and in the PDF |
 | `src/lib/paginate.ts` | Splits content across A4 pages |
 | `src/lib/parse/` | Reads PDF, DOCX, DOC, XLSX, XLS, ODS, CSV, TXT and MD |

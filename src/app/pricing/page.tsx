@@ -28,6 +28,7 @@ const FAQ = [
   ["What happens when my time ends?", `Nothing is charged. Your resumes stay in your account and you can still edit them. To download one again, choose a plan again. Files you already downloaded are yours to keep.`],
   ["Can I change the name on my resume later?", "Small corrections, yes, such as spelling or adding your surname. After the first download you cannot change it to another person's name while the plan runs. Everything else can be edited."],
   ["Is this a subscription?", "No. Each payment is made once and nothing renews, so there is nothing to cancel."],
+  ["Is the cover letter included?", "Yes. Each resume can have one cover letter in the same template. It uses the same place in your plan, so there is nothing extra to pay. For another job, change the letter and download it again."],
   ["What do I get without paying?", `Everything except the download: every template, importing, the score, job ad matching and ${AI_FREE} AI requests with a free account.`],
   ["What counts as an AI request?", `Each time you ask the AI to write, improve or proofread something. A complete first draft counts as ${DRAFT_COST}. The requests that come with a payment are added to the ones you have left.`],
   ["Can I get a discount?", `Yes. Share your invite link. You get ${REWARDS.perFriend}% off for each friend who joins, up to ${REWARDS.maxOff}% off one payment, and your friend gets ${REWARDS.welcome}% off too.`],

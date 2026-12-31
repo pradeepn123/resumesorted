@@ -9,11 +9,13 @@ const t = (max: number) => z.string().max(max);
 export const askSchema = z.discriminatedUnion("task", [
   z.object({ task: z.literal("write"), mode: z.enum(["new", "improve"]), kind: z.enum(["summary", "points", "skills", "details"]), section: t(100), entry: t(500), ask: t(600), text: t(6000), resume: t(14000), jobAd: t(8000) }),
   z.object({ task: z.literal("draft"), about: z.string().min(20).max(6000) }),
+  z.object({ task: z.literal("letter"), mode: z.enum(["new", "improve"]), role: t(300), company: t(300), ask: t(600), text: t(6000), resume: t(14000), jobAd: t(8000) }),
   z.object({ task: z.literal("review"), resume: z.string().min(40).max(14000), jobAd: t(8000) }),
 ]);
 export type Ask = z.infer<typeof askSchema>;
 
 export const optionsSchema = z.object({ options: z.array(z.string()) });
+export const letterSchema = z.object({ paragraphs: z.array(z.string()) });
 /** One thing the proofread found. `quote` is copied from the resume, so the fix can be put in its place. */
 export const reviewSchema = z.object({ issues: z.array(z.object({ quote: z.string(), kind: z.enum(["spelling", "grammar", "unclear", "weak"]), problem: z.string(), fix: z.string() })) });
 export type Issue = z.infer<typeof reviewSchema>["issues"][number];

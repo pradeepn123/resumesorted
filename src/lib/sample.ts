@@ -186,5 +186,5 @@ export function leftovers(d: ResumeData, ids: string[]): string[] {
 export function cleared(d: ResumeData, ids?: string[]): ResumeData {
   const found = untouched(d), hit = (id: string) => found.has(id) && (!ids || ids.includes(id)), f = ourFields(d.basics);
   const basics = !hit("basics") ? d.basics : ["name", "email", "phone"].every((k) => f.includes(k as "name")) ? emptyBasics() : { ...d.basics, ...Object.fromEntries(f.map((k) => [k, ""])) };
-  return { basics, sections: d.sections.map((s) => { if (!hit(s.id)) return s; const items = s.items.filter((i) => !ourItem(i)); return { ...s, items: items.length ? items : [newItem()] }; }) };
+  return { ...d, basics, sections: d.sections.map((s) => { if (!hit(s.id)) return s; const items = s.items.filter((i) => !ourItem(i)); return { ...s, items: items.length ? items : [newItem()] }; }) };
 }

@@ -6,7 +6,7 @@ import { designFor, getTemplate, TEMPLATES } from "@/lib/templates";
 import { Title } from "./Seen";
 import { useProgress } from "./progress";
 
-const ROW = ["linen", "pulse", "signal", "harbour", "summit", "orbit", "masthead", "studio", "metro"].map((id) => ({ id, name: "", updatedAt: 0, design: designFor(id), data: SAMPLE_DATA[getTemplate(id).who] }));
+const ROW = ["botanica", "pulse", "poster", "harbour", "lagoon", "orbit", "prism", "studio", "mosaic"].map((id) => ({ id, name: "", updatedAt: 0, design: designFor(id), data: SAMPLE_DATA[getTemplate(id).who] }));
 /** Resumes on the rim of a large wheel that turns as you scroll. */
 export function Wheel() {
   const ref = useProgress<HTMLElement>();

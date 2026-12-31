@@ -9,6 +9,7 @@ import { GoogleButton } from "@/components/auth/GoogleButton";
 import { ResumeThumb, usePages } from "@/components/resume/ResumePages";
 import { useSession } from "@/lib/auth-client";
 import { useHydrated } from "@/lib/hydrated";
+import { hasLetter, isExampleLetter } from "@/lib/letter";
 import { isRealName, sameName } from "@/lib/names";
 import { isPlan, lasts, PLANS, type PlanId } from "@/lib/plans";
 import { priceWith, REWARDS, rupees } from "@/lib/rewards";
@@ -30,7 +31,7 @@ export function DownloadPage({ id, google }: { id: string; google: GoogleState }
 }
 
 const HOW = {
-  pdf: { name: "PDF", Icon: FileText, best: "Best for applying and emailing", steps: ["Press Download PDF. The print window of your browser opens.", "On a computer, set the printer or destination to Save as PDF, then press Save. On an iPhone, press Share, then Save to Files.", "Send the saved file. It looks exactly like your resume here."] },
+  pdf: { name: "PDF", Icon: FileText, best: "Best for applying and emailing", steps: ["Press Download PDF. The print window of your browser opens.", "On a computer, set the printer or destination to Save as PDF, then press Save. On an iPhone, press Share, then Save to Files.", "Send the saved file. It looks exactly like the page here."] },
   word: { name: "Word", Icon: FileType2, best: "Best when someone asks for a file they can edit", steps: ["Press Download Word. The .docx file saves by itself.", "Look in your Downloads folder and open it in Word or Google Docs.", "It has the same text in a simple layout, so it does not look exactly like the page."] },
 } as const;
 /** One numbered part of the page. */
@@ -48,17 +49,18 @@ function Checkout({ resume, google }: { resume: Resume; google: GoogleState }) {
   const { id, design } = resume, { data: session, isPending } = useSession(), access = useUnlocked(id, design.template, session?.user.id), edit = useResumes((s) => s.edit), setDesign = useResumes((s) => s.setDesign);
   const asked = useSearchParams().get("plan"), [plan, setPlan] = useState<PlanId>(isPlan(asked) ? asked : "single"), [save, setSave] = useState(true);
   const [paid, setPaid] = useState(false), [note, setNote] = useState<{ text: string; busy?: boolean; bad?: boolean } | null>(null), [checking, setChecking] = useState(false);
-  const files = useRef<HTMLDivElement>(null), { measurer, render } = usePages(resume);
+  const files = useRef<HTMLDivElement>(null);
+  const written = hasLetter(resume.data), [file, setFile] = useState<"resume" | "letter">(useSearchParams().get("file") === "letter" ? "letter" : "resume"), letter = file === "letter", { measurer, render } = usePages(resume, letter), title = letter ? `${resume.data.basics.name || resume.name || "My"} cover letter` : resume.name || "Resume";
   const onPaid = async () => { setPaid(true); await access.check(); setTimeout(() => files.current?.scrollIntoView({ block: "start" }), 60); };
   const { pay, busy, error } = usePay({ resumeId: id, template: design.template, onPaid, check: access.check });
   // The browser uses the page title as the PDF file name.
-  useEffect(() => { const old = document.title; document.title = resume.name || "Resume"; return () => { document.title = old; }; }, [resume.name]);
+  useEffect(() => { const old = document.title; document.title = title; return () => { document.title = old; }; }, [title]);
 
   const loggedIn = Boolean(session), loading = isPending || (loggedIn && access.unlocked === null && !access.failed), unsure = loggedIn && Boolean(access.failed), can = loggedIn && access.unlocked === true;
   const { pass, points, practice, ended, covered } = access, others = pass ? [] : Object.entries(covered).filter(([k]) => k !== id).map(([, t]) => t), look = getTemplate(design.template).name, only = access.only;
   const name = resume.data.basics.name, wrongName = access.name !== null && !sameName(access.name, name), firstName = access.name === null && isRealName(name);
-  const cost = (k: PlanId) => priceWith(k, save ? points : 0), total = cost(plan), back = `/builder/${id}`, next = `/download/${id}?plan=${plan}`, q = encodeURIComponent(next);
-  const example = exampleParts(resume.data).size > 0, blanks = resume.data.sections.some((s) => s.visible && s.items.some((i) => BLANK.test(i.text)));
+  const cost = (k: PlanId) => priceWith(k, save ? points : 0), total = cost(plan), back = `/${letter ? "letter" : "builder"}/${id}`, next = `/download/${id}?plan=${plan}${letter ? "&file=letter" : ""}`, q = encodeURIComponent(next);
+  const example = letter ? isExampleLetter(resume.data.letter) || exampleParts(resume.data).has("basics") : exampleParts(resume.data).size > 0, blanks = letter ? BLANK.test(resume.data.letter?.body ?? "") : resume.data.sections.some((s) => s.visible && s.items.some((i) => BLANK.test(i.text)));
   const fails = (e: unknown) => setNote({ bad: true, text: e instanceof TypeError ? "The site could not be reached. Check your connection and try again." : (e as Error).message });
   const pdf = async () => {
     setNote({ text: "Getting your PDF ready", busy: true });
@@ -68,10 +70,10 @@ function Checkout({ resume, google }: { resume: Resume; google: GoogleState }) {
   const word = async () => {
     setNote({ text: "Making your Word file", busy: true });
     try {
-      const res = await fetch("/api/export/docx", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(resume) });
+      const res = await fetch(`/api/export/docx${letter ? "?letter=1" : ""}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(resume) });
       if (!res.ok) { void access.check(); throw new ApiError((await res.json().catch(() => ({}))).error || "The Word file could not be made. Try again in a minute.", res.status); }
       const url = URL.createObjectURL(await res.blob()), a = document.createElement("a");
-      a.href = url; a.download = `${resume.name || "Resume"}.docx`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+      a.href = url; a.download = `${title}.docx`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000);
       setNote({ text: "Your Word file is downloaded. Look in your Downloads folder." }); void access.check();
     } catch (e) { fails(e); }
   };
@@ -126,9 +128,11 @@ function Checkout({ resume, google }: { resume: Resume; google: GoogleState }) {
             </>}
           </Step>
           <div ref={files} className="scroll-mt-24"><Step n={3} title="Download" now={can} done={false}>
-            {can && example && <Note>Some example text is still in this resume. <Link className="font-semibold underline" href={back}>Replace it</Link> before you send it.</Note>}
+            <div className="mb-5 flex rounded-full bg-sand p-1" role="group" aria-label="What to download">{([["resume", "Resume"], ["letter", "Cover letter"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={file === k} onClick={() => { setNote(null); setFile(k); }} className={`min-h-11 flex-1 rounded-full px-4 font-semibold ${file === k ? "bg-white shadow-sm" : "text-soft"}`}>{l}</button>)}</div>
+            {letter && !written && <Note tone="bg-lilac/60"><b className="block">There is no cover letter yet</b>It is included in your plan and matches this resume.<div className="mt-3"><Link className="btn btn-main btn-sm" href={`/letter/${id}`}>Write the cover letter</Link></div></Note>}
+            {can && example && <Note>Some example text is still in this {letter ? "letter" : "resume"}. <Link className="font-semibold underline" href={back}>Replace it</Link> before you send it.</Note>}
             {can && blanks && <Note>Some phrases still have blanks like [number]. <Link className="font-semibold underline" href={back}>Fill them in</Link> before you send it.</Note>}
-            {can && !access.open && <Note tone="bg-lilac/60"><b className="block">Check the template first: {look}</b>{pass && pass.left > 0 ? pass.left === 1 ? "This download uses the last template in your plan." : `This download uses 1 of the ${pass.left} templates you have left.` : "After this download, your plan covers this resume in this template only."} You can still change the text, colours and font. <Link className="font-semibold underline" href={`${back}?tab=templates`}>Choose another template</Link></Note>}
+            {can && !access.open && <Note tone="bg-lilac/60"><b className="block">Check the template first: {look}</b>{pass && pass.left > 0 ? pass.left === 1 ? "This download uses the last template in your plan." : `This download uses 1 of the ${pass.left} templates you have left.` : "After this download, your plan covers this resume in this template only."} You can still change the text, colours and font. <Link className="font-semibold underline" href={`/builder/${id}?tab=templates`}>Choose another template</Link></Note>}
             {can && firstName && <Note tone="bg-lilac/60"><b className="block">Check the name first: {name}</b>After the first download you can only make small corrections to it. <Link className="font-semibold underline" href={back}>Change it now</Link></Note>}
             {can && wrongName && <Note role="alert"><b className="block">This resume was first downloaded for {access.name}</b>It cannot be downloaded as {name || "a resume without a name"}. For someone else, make a new resume.<div className="mt-3 flex flex-wrap gap-2"><button className="btn btn-main btn-sm" onClick={() => { setNote(null); edit(id, (d) => ({ ...d, basics: { ...d.basics, name: access.name! } }), true); }}>Change the name back</button><Link className="btn btn-line btn-sm" href="/create">Make a new resume</Link></div></Note>}
             {note && <Note role={note.bad ? "alert" : "status"} tone={note.bad ? "bg-[#fbe6e4] text-danger" : "bg-mint"}><span className="flex items-center gap-3"><span className="flex-1">{note.text}</span>{!note.busy && <button className="icon-btn" aria-label="Dismiss" onClick={() => setNote(null)}><X className="size-5" /></button>}</span></Note>}
@@ -137,7 +141,7 @@ function Checkout({ resume, google }: { resume: Resume; google: GoogleState }) {
                 <div key={k} className="flex flex-col rounded-2xl border-2 border-line bg-white p-5">
                   <h3 className="flex items-center gap-3 text-xl font-bold"><Icon className="size-6" aria-hidden />{file}</h3><p className="mt-1 font-medium">{best}</p>
                   <ol className="mb-6 mt-4 space-y-2.5 text-[15px] text-soft">{steps.map((s, i) => <li key={s} className="flex gap-3"><span className="grid size-6 flex-none place-items-center rounded-full bg-sand text-sm font-semibold text-ink">{i + 1}</span>{s}</li>)}</ol>
-                  <button className="btn btn-main mt-auto w-full" disabled={!can || wrongName || note?.busy} onClick={k === "pdf" ? pdf : word}>Download {file}</button>
+                  <button className="btn btn-main mt-auto w-full" disabled={!can || wrongName || note?.busy || (letter && !written)} onClick={k === "pdf" ? pdf : word}>Download {file}</button>
                 </div>
               ); })}
             </div>
@@ -146,8 +150,8 @@ function Checkout({ resume, google }: { resume: Resume; google: GoogleState }) {
           </Step></div>
         </div>
         <aside className="card bg-sand p-5 max-lg:order-first max-lg:flex max-lg:items-center max-lg:gap-4 lg:sticky lg:top-24" aria-label="Your resume">
-          <div className="paper w-20 flex-none overflow-hidden rounded-md lg:w-full"><ResumeThumb resume={resume} /></div>
-          <div className="min-w-0 lg:mt-4"><p className="truncate text-lg font-bold">{resume.name || "Untitled resume"}</p>{name && <p className="truncate text-soft">For {name}</p>}<Link className="mt-1 inline-block font-semibold underline" href={back}>Edit this resume</Link></div>
+          <div className="paper w-20 flex-none overflow-hidden rounded-md lg:w-full"><ResumeThumb resume={resume} letter={letter && written} /></div>
+          <div className="min-w-0 lg:mt-4"><p className="truncate text-lg font-bold">{resume.name || "Untitled resume"}</p>{name && <p className="truncate text-soft">For {name}</p>}<Link className="mt-1 inline-block font-semibold underline" href={back}>Edit this {letter ? "letter" : "resume"}</Link></div>
         </aside>
       </div>
       <Details />

@@ -1,4 +1,5 @@
 import { toDocx } from "@/lib/docx-export";
+import { hasLetter } from "@/lib/letter";
 import { resumeSchema } from "@/lib/schema";
 import { mayDownload } from "@/lib/plans";
 import { access, isTemplate, refusal, take } from "@/lib/server/pay";
@@ -15,10 +16,12 @@ export async function POST(req: Request) {
   if (!r.success) return deny("This resume has a field that is too long or not valid.", 400);
   const { id, design: { template } } = r.data;
   if (!isTemplate(template)) return deny("Choose a template first.", 400);
+  const letter = new URL(req.url).searchParams.get("letter") === "1";
+  if (letter && !hasLetter(r.data.data)) return deny("Write your cover letter first.", 400);
   const a = await access(user.id, id);
   if (!mayDownload(a, template)) return deny(...(await refusal(Object.keys(a.templates).length ? "template" : "unpaid", user.id, id)));
   // Made first, so a file that fails is not counted.
-  const file = await toDocx(r.data);
+  const file = await toDocx(r.data, letter);
   const got = await take(user.id, id, template, r.data.data.basics.name);
   if (got !== "ok") return deny(...(await refusal(got, user.id, id)));
   return new Response(file, { headers: { "content-type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document" } });

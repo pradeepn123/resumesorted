@@ -17,5 +17,5 @@ export function seo({ title, description, path, whole = false }: { title: string
 export const hidden = (title: string): Metadata => ({ title, robots: { index: false, follow: true } });
 
 /** Every page listed in the sitemap, apart from the job examples. */
-export const PAGES = ["", "/templates", "/resume-examples", "/resume-format-for-freshers", "/ats-friendly-resume", "/create", "/create/ai", "/checker", "/jobs", "/import", "/pricing", "/invite", "/contact", "/privacy", "/terms", "/refunds"];
+export const PAGES = ["", "/templates", "/cover-letter", "/resume-examples", "/resume-format-for-freshers", "/ats-friendly-resume", "/create", "/create/ai", "/checker", "/jobs", "/import", "/pricing", "/invite", "/contact", "/privacy", "/terms", "/refunds"];
 export const crumbs = (...list: [string, string][]) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Home", ""] as [string, string], ...list].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${HOME}${path}` })) });

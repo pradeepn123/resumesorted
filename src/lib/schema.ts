@@ -13,5 +13,6 @@ export const resumeSchema: z.ZodType<Resume> = z.object({
   data: z.object({
     basics: z.object({ name: s(), title: s(), email: s(), phone: s(100), location: s(), postcode: s(40), website: s(500), linkedin: s(500), github: s(500), dob: s(60), nationality: s(100), licence: s(100), photo: z.union([z.enum(["", ...SAMPLE_PHOTOS]), z.string().max(200_000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/)]) }),
     sections: z.array(z.object({ id, type: z.enum(SECTION_TYPES), title: s(), visible: z.boolean(), items: z.array(item).max(80) })).max(40),
+    letter: z.object({ job: s(), company: s(), manager: s(), place: s(), date: s(60), greeting: s(), body: s(12000), closing: s(), size: z.number().min(0.5).max(2) }).optional(),
   }),
 });

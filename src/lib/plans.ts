@@ -1,7 +1,7 @@
 /** Prices in rupees. Change them here; the pricing page, checkout and server all read this file. */
 export const PLANS = {
-  single: { name: "1 template", price: 29, days: 7, templates: 1, ai: 10, note: "Choose any template and download your resume in it as PDF and Word, as often as you like, for 1 week. Your first download fixes the template. Adds 10 AI requests." },
-  pass: { name: "5 templates", price: 119, days: 30, templates: 5, ai: 40, note: "Download in 5 templates as PDF and Word for 30 days: one resume in 5 templates, or 5 resumes in one each. Downloading one again is free in that time. Adds 40 AI requests." },
+  single: { name: "1 template", price: 29, days: 7, templates: 1, ai: 10, note: "Choose any template and download your resume in it as PDF and Word, as often as you like, for 1 week. Your first download fixes the template. The matching cover letter is included. Adds 10 AI requests." },
+  pass: { name: "5 templates", price: 119, days: 30, templates: 5, ai: 40, note: "Download in 5 templates as PDF and Word for 30 days: one resume in 5 templates, or 5 resumes in one each. Downloading one again is free in that time. Matching cover letters are included. Adds 40 AI requests." },
 } as const;
 export type PlanId = keyof typeof PLANS;
 /** How long a plan lasts, in words. */

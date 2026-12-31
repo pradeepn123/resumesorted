@@ -18,7 +18,7 @@ type Props = { resume: Resume; set: (d: Partial<Design>) => void };
 const H = ({ children }: { children: string }) => <h3 className="font-head mb-3 text-xl font-semibold tracking-[-.02em]">{children}</h3>;
 
 /** `only`: the templates a used-up plan covers for this resume. The others then open as a copy, paid for by itself. `all`: every place in the bigger plan is used. */
-export function TemplatePanel({ resume, set, only, until, all }: Props & { only: string[] | null; until: number; all: boolean }) {
+export function TemplatePanel({ resume, set, only, until, all, letter }: Props & { only: string[] | null; until: number; all: boolean; letter?: boolean }) {
   const router = useRouter(), create = useResumes((s) => s.create), box = useRef<HTMLDialogElement>(null), [want, setWant] = useState("");
   const { design } = resume, [style, setStyle] = useState<Style | "All">("All"), late = useDeferredValue(resume);
   const thumbs = useMemo(() => TEMPLATES.filter((x) => style === "All" || x.styles.includes(style)).map((x) => ({ x, r: { ...late, design: x.id === late.design.template ? late.design : { ...designFor(x.id), photo: late.design.photo, align: late.design.align } } })), [late, style]);
@@ -28,8 +28,8 @@ export function TemplatePanel({ resume, set, only, until, all }: Props & { only:
       <div className="grid grid-cols-2 gap-x-4 gap-y-5">
         {thumbs.map(({ x, r }) => { const on = x.id === design.template, locked = only !== null && !on && !only.includes(x.id); return (
           <button key={x.id} data-template={x.id} aria-pressed={on} className="group min-w-0 text-left" onClick={() => { if (on) return; if (locked) { setWant(x.id); box.current?.showModal(); } else set(inTemplate(x.id, design)); }}>
-            <span className={`relative block overflow-hidden rounded-xl transition duration-300 ${on ? "ring-[3px] ring-ink" : "ring-1 ring-ink/10 group-hover:-translate-y-1 group-hover:shadow-xl"}`}><ResumeThumb resume={r} />{locked && <span className="absolute inset-0 grid place-items-center bg-white/60"><span className="grid size-10 place-items-center rounded-full bg-ink text-white"><Lock className="size-[18px]" aria-label="Locked" /></span></span>}{on && <span className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-lime text-ink"><Check className="size-4" strokeWidth={3} aria-hidden /></span>}</span>
-            <span className="mt-2 block font-semibold">{x.name}</span><span className="block text-sm text-soft">{x.ats ? "One column" : "Two columns"}</span>
+            <span className={`relative block overflow-hidden rounded-xl transition duration-300 ${on ? "ring-[3px] ring-ink" : "ring-1 ring-ink/10 group-hover:-translate-y-1 group-hover:shadow-xl"}`}><ResumeThumb resume={r} letter={letter} />{locked && <span className="absolute inset-0 grid place-items-center bg-white/60"><span className="grid size-10 place-items-center rounded-full bg-ink text-white"><Lock className="size-[18px]" aria-label="Locked" /></span></span>}{on && <span className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-lime text-ink"><Check className="size-4" strokeWidth={3} aria-hidden /></span>}</span>
+            <span className="mt-2 block font-semibold">{x.name}</span><span className="block text-sm text-soft">{letter ? x.note : x.ats ? "One column" : "Two columns"}</span>
           </button>
         ); })}
       </div>
@@ -38,7 +38,7 @@ export function TemplatePanel({ resume, set, only, until, all }: Props & { only:
           <h2 id="lock-title" className="font-head text-2xl font-semibold tracking-[-.02em]">{getTemplate(want).name} is not in your plan</h2>
           <p className="mt-3">{all ? `You have used all ${PLANS.pass.templates} templates in your plan.` : "You have used the 1 template in your plan."} This resume stays in {only.map((t) => getTemplate(t).name).join(", ")} until {day(until)}. You can still edit its text, colours and font.</p>
           <p className="mt-3">Want it in {getTemplate(want).name} too? Make a copy. You pay for the copy when you download it.</p>
-          <div className="mt-6 flex flex-wrap gap-2"><button className="btn btn-main" onClick={() => router.push(`/builder/${create({ data: structuredClone(resume.data), design: { ...design, ...inTemplate(want, design) }, name: `${resume.name} in ${getTemplate(want).name}` })}`)}>Make a copy</button><button className="btn btn-line" onClick={() => box.current?.close()}>Keep {getTemplate(design.template).name}</button></div>
+          <div className="mt-6 flex flex-wrap gap-2"><button className="btn btn-main" onClick={() => router.push(`/${letter ? "letter" : "builder"}/${create({ data: structuredClone(resume.data), design: { ...design, ...inTemplate(want, design) }, name: `${resume.name} in ${getTemplate(want).name}` })}`)}>Make a copy</button><button className="btn btn-line" onClick={() => box.current?.close()}>Keep {getTemplate(design.template).name}</button></div>
         </>}
       </dialog>
     </>

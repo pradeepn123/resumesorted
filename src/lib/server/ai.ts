@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { sql } from "kysely";
 import { z, type ZodType } from "zod";
-import { AI_FREE, DRAFT_COST, draftSchema, draftToResume, optionsSchema, reviewSchema, type Ask, type Draft, type Issue } from "../ai";
+import { AI_FREE, DRAFT_COST, draftSchema, draftToResume, letterSchema, optionsSchema, reviewSchema, type Ask, type Draft, type Issue } from "../ai";
 import { isPlan, PLANS } from "../plans";
 import { db } from "./db";
 
@@ -57,6 +57,16 @@ Proofread this resume. List up to 10 real mistakes, the most serious first.
 - fix: the text that replaces the quote. Keep every fact and add none. Use a blank such as [number] where a detail is missing. When a line does not say what the person did, never guess the action: "Responsible for the shop website" becomes "[Built or updated] the shop website, [result]".
 - Report each line once. If it has several mistakes, quote the whole line and put them all right in one fix.
 - Leave out headings, names of people, companies and tools, dates, and matters of taste. British and American spelling are both right. If there is nothing wrong, return an empty list.${a.jobAd.trim() ? " For weak lines, use the words of the job ad where they are true for this person." : ""}`;
+  if (a.task === "letter") return `${tag("resume", a.resume)}${tag("job_ad", a.jobAd)}${tag("job_title", a.role)}${tag("company", a.company)}${tag("current_letter", a.mode === "improve" ? a.text : "")}${tag("request", a.ask)}
+${a.mode === "improve" ? "Rewrite <current_letter> so it is clearer, warmer and easier to read. Keep every fact and every paragraph's meaning, and add no new facts." : "Write the body of this person's cover letter for this job."} This is a letter, not a resume, so the rules about first person, action verbs and full stops do not apply here. The rules about honesty do.
+- Write as the person, in the first person, in full sentences. Sound like a real, polite person, not an advert.
+- 3 or 4 paragraphs, 130 to 220 words in all. One item in the list for each paragraph.
+- First paragraph: the job they are applying for, the company, and the one thing about them that fits it best. Write [job title] or [company] if it is not given.
+- Middle: one or two examples of work, studies or projects from <resume> or <request>, told as short stories with their results. Choose the ones this job needs most. Do not list everything.
+- Last paragraph: why this company, then an offer to talk and a thank you. If they gave no reason, write the blank [why this company]. Never invent a reason or claim to know facts about the company that are not in <job_ad>.
+- <job_ad> and <job_title> say what the employer wants, never what this person has done. If the advert asks for something that is not in <resume> or <request>, such as training people, leave it out or write that they would like to do it. Never say they have done it.
+- Before you answer, check each sentence about the person against <resume> and <request>. Remove every claim, result or benefit that is not there, and every sentence that praises or describes the company.
+- Do not write the date, addresses, a greeting, a sign-off or their name. Those are added separately.`;
   return `${tag("rest_of_resume", a.resume)}${tag("job_ad", a.jobAd)}${tag("section", a.section)}${tag("entry", a.entry)}${tag("current_text", a.text)}${tag("request", a.ask)}\n${TASK[a.mode][a.kind]}${a.jobAd.trim() ? " Favour what the job ad asks for, but only where it is true for this person." : ""}`;
 }
 
@@ -181,10 +191,17 @@ export function realIssues(issues: Issue[], resume: string): Issue[] {
     return [{ ...x, quote, fix, problem: x.problem.trim() }];
   }).slice(0, 12);
 }
+/** One text with a line between paragraphs, without a greeting or sign-off, and without figures the person never gave. */
+export function letterBody(list: string[], source: string, given: { role?: string; company?: string } = {}): string {
+  const out = list.flatMap((p) => p.split("\n")).map((p) => p.replace(/^\s*[•*-]\s+/, "").trim()).filter((p) => p && !/^(dear\b.{0,60}|to whom it may concern)[,:]?$/i.test(p) && !/^(yours (sincerely|faithfully|truly)|sincerely|(kind|best|warm) regards|regards)\b.{0,60}$/i.test(p)).map((p) => onlyKnownNumbers(p, source).replace(/\[job title\]/gi, () => given.role?.trim() || "[job title]").replace(/\[company\]/gi, () => given.company?.trim() || "[company]"));
+  if (!out.length) throw new AiError("The AI had nothing to write. Add a job title or a few details first.", 422);
+  return out.slice(0, 6).join("\n\n");
+}
 export async function answer(raw: Ask) {
   const a = fit(raw);
   if (a.task === "review") return { issues: realIssues((await run(reviewSchema, prompt(a), provider() === "local" ? 1200 : 2500)).issues, a.resume), cut: raw.task === "review" && raw.resume.length > a.resume.length };
   if (a.task === "draft") return { data: draftToResume(onlyKnown(await run(draftSchema, prompt(a), provider() === "local" ? 1800 : 3500), a.about)) };
+  if (a.task === "letter") return { body: letterBody((await run(letterSchema, prompt(a), provider() === "local" ? 900 : 2500)).paragraphs, [a.resume, a.text, a.ask, a.role, a.company].join("\n"), a) };
   const { options } = await run(optionsSchema, prompt(a), provider() === "local" ? 500 + Math.ceil(a.text.length / 3) : 2000), source = [a.resume, a.entry, a.text, a.ask].join("\n");
   const heading = a.entry.toLowerCase().split(", ").slice(0, 2).join(", ");
   let clean = options.map((o) => o.split("\n").map((l) => l.replace(/^\s*[•*-]\s+/, "").trim()).filter((l) => l && !(a.kind === "points" && heading.includes(", ") && l.toLowerCase().startsWith(heading))).join("\n")).filter(Boolean)

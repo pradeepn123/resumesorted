@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft, Download, FileText, Gauge, LayoutTemplate, Minus, Palette, PenLine, Plus, Redo2, Undo2, X } from "lucide-react";
+import { ArrowLeft, Download, FileText, Gauge, LayoutTemplate, Mail, Minus, Palette, PenLine, Plus, Redo2, Undo2, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -96,7 +96,7 @@ function Editor({ resume, access }: { resume: Resume; access: ReturnType<typeof 
   }, [show]);
   const pick = (t: Tab) => { setView("edit"); setTab(t); if (t === "write") setOpen(""); panel.current?.scrollTo({ top: 0 }); };
   const blank = !resume.data.basics.email && !resume.data.sections.some((s) => s.items.some((i) => i.title || i.text));
-  const fill = (k: Who) => edit((d) => { const s = SAMPLES[k](); return { ...s, basics: { ...s.basics, name: d.basics.name || s.basics.name, title: d.basics.title || s.basics.title } }; });
+  const fill = (k: Who) => edit((d) => { const s = SAMPLES[k](); return { ...d, ...s, basics: { ...s.basics, name: d.basics.name || s.basics.name, title: d.basics.title || s.basics.title } }; });
   const example = exampleParts(resume.data);
   const { score, checks } = runChecks(resume);
   const fresh = untouched(resume.data), parts = ["basics", ...resume.data.sections.filter((x) => x.visible).map((x) => x.id)], ready = parts.filter((x) => partState(resume.data, x, fresh) === "done").length;
@@ -111,6 +111,7 @@ function Editor({ resume, access }: { resume: Resume; access: ReturnType<typeof 
           <button className="icon-btn" aria-label="Undo" title="Undo" disabled={!hist?.past.length} onClick={() => undo(id)}><Undo2 className="size-5" /></button>
           <button className="icon-btn max-[379px]:!hidden" aria-label="Redo" title="Redo" disabled={!hist?.future.length} onClick={() => redo(id)}><Redo2 className="size-5" /></button>
           <button className="hidden items-center gap-2.5 rounded-full bg-white py-1 pl-1 pr-4 font-semibold hover:bg-sand sm:flex" onClick={() => pick("score")}><Ring value={score} />Score {score}</button>
+          <Link className="btn btn-sm !hidden bg-white hover:bg-sand xl:!inline-flex" href={`/letter/${id}`}><Mail className="size-[18px]" />Cover letter</Link>
           <Link className="btn btn-main btn-sm" href={`/download/${id}`}><Download className="size-[18px] max-sm:hidden" />Download</Link>
         </div>
       </header>
@@ -133,7 +134,7 @@ function Editor({ resume, access }: { resume: Resume; access: ReturnType<typeof 
           {tab !== "write" && <div className="mb-5"><h1 className="font-head text-3xl font-semibold tracking-[-.025em]">{TITLES[tab][0]}</h1><p className="mt-1 text-soft">{TITLES[tab][1]}</p></div>}
           {tab === "templates" && <TemplatePanel resume={resume} set={style} only={access.only} until={access.only ? Math.max(...Object.values(access.templates)) : 0} all={access.pass !== null} />}
           {tab === "style" && <>{count > 1 && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-lime p-4"><p className="font-semibold" role="status">{squeeze === "full" ? `Still ${count} pages. Shorten or hide a section.` : `Your resume is ${count} pages`}</p><button className="btn btn-main btn-sm" onClick={() => setSqueeze("on")}>Fit to one page</button></div>}<StylePanel resume={resume} set={style} edit={editOnPage} setPhoto={(photo) => edit((d) => ({ ...d, basics: { ...d.basics, photo } }))} /></>}
-          {tab === "score" && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-lilac/60 px-4 py-3.5"><p><b className="block">Finished editing?</b>{access.open ? "Download it as PDF or Word." : canSave ? (access.pass?.left ? `You have ${access.pass.left} ${access.pass.left === 1 ? "template" : "templates"} left.` : "Your payment is in. Choose your template, then download it.") : `Download it from ₹${PLANS.single.price}.`}</p><Link className="btn btn-main btn-sm" href={`/download/${id}`}><Download className="size-[18px]" />{canSave ? "Download" : "See the plans"}</Link><Link className="w-full font-semibold underline" href={`/jobs?resume=${id}`}>Find jobs that fit this resume</Link></div>}
+          {tab === "score" && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-lilac/60 px-4 py-3.5"><p><b className="block">Finished editing?</b>{access.open ? "Download it as PDF or Word." : canSave ? (access.pass?.left ? `You have ${access.pass.left} ${access.pass.left === 1 ? "template" : "templates"} left.` : "Your payment is in. Choose your template, then download it.") : `Download it from ₹${PLANS.single.price}.`}</p><Link className="btn btn-main btn-sm" href={`/download/${id}`}><Download className="size-[18px]" />{canSave ? "Download" : "See the plans"}</Link><p className="flex w-full flex-wrap gap-x-6 gap-y-2"><Link className="font-semibold underline" href={`/letter/${id}`}>{resume.data.letter ? "Edit the cover letter" : "Write a cover letter"}</Link><Link className="font-semibold underline" href={`/jobs?resume=${id}`}>Find jobs that fit this resume</Link></p></div>}
           {tab === "score" && <CheckPanel resume={resume} go={go} example={example.size > 0} edit={editOnPage} />}
         </div>
         <div className={`${view === "preview" ? "flex" : "hidden"} relative min-w-0 flex-1 flex-col overflow-clip bg-sand lg:flex lg:rounded-[28px]`}>

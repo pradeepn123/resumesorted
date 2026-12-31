@@ -30,7 +30,16 @@ export interface Basics {
   website: string; linkedin: string; github: string; photo: string;
   dob: string; nationality: string; licence: string;
 }
-export interface ResumeData { basics: Basics; sections: Section[] }
+/** The cover letter that goes with a resume. The name and contact details come from the resume. */
+export interface Letter {
+  job: string; company: string; manager: string; place: string; date: string; greeting: string;
+  /** One paragraph per line. Empty lines are only for reading. */
+  body: string;
+  closing: string;
+  /** Multiplier on its own text size, apart from the resume's. */
+  size: number;
+}
+export interface ResumeData { basics: Basics; sections: Section[]; letter?: Letter }
 
 export type FontId = "sans" | "modern" | "geometric" | "humanist" | "serif" | "elegant" | "mono";
 export type PhotoShape = "circle" | "rounded" | "square" | "off";
@@ -73,7 +82,7 @@ export const newSection = (type: SectionType, items: Partial<Item>[] = [{}], tit
 });
 
 /** Fills in fields added since a resume was saved. */
-export const normalise = (d: ResumeData): ResumeData => ({ basics: { ...emptyBasics(), ...d.basics }, sections: d.sections.map((s) => ({ ...s, items: s.items.map((i) => newItem(i)) })) });
+export const normalise = (d: ResumeData): ResumeData => ({ ...d, basics: { ...emptyBasics(), ...d.basics }, sections: d.sections.map((s) => ({ ...s, items: s.items.map((i) => newItem(i)) })) });
 export const itemTitle = (i: Item) => [i.title, i.field].filter(Boolean).join(", ");
 /** Ready-made phrases carry blanks such as [number]. */
 export const BLANK = /\[[^\]\n]{1,40}\]/;

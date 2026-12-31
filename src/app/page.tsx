@@ -10,8 +10,9 @@ import { AI_FREE, DRAFT_COST } from "@/lib/ai";
 import { lasts, PLANS } from "@/lib/plans";
 import { HOME, seo } from "@/lib/seo";
 import { SITE } from "@/lib/site";
+import { TEMPLATES } from "@/lib/templates";
 
-export const metadata = seo({ title: `Online resume builder with AI and ATS check | ${SITE.name}`, whole: true, path: "/", description: `Build a resume online with AI help, 20 templates and a free ATS check. For freshers and experienced people. Free to build, ₹${PLANS.single.price} to download.` });
+export const metadata = seo({ title: `Online resume builder with AI and ATS check | ${SITE.name}`, whole: true, path: "/", description: `Build a resume online with AI help, ${TEMPLATES.length} templates and a free ATS check. For freshers and experienced people. Free to build, ₹${PLANS.single.price} to download.` });
 const ABOUT = { "@context": "https://schema.org", "@graph": [
   { "@type": "Organization", "@id": `${HOME}/#org`, name: SITE.name, url: HOME, logo: `${HOME}/logo.png` },
   { "@type": "WebSite", "@id": `${HOME}/#site`, name: SITE.name, url: HOME, inLanguage: "en-IN", publisher: { "@id": `${HOME}/#org` } },

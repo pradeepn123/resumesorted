@@ -149,7 +149,7 @@ test("payment signatures", () => {
 });
 
 test("templates and photos", async () => {
-  assert.equal(TEMPLATES.length, 20); assert.equal(new Set(TEMPLATES.map((t) => t.id)).size, 20);
+  assert.equal(TEMPLATES.length, 28); assert.equal(new Set(TEMPLATES.map((t) => t.id)).size, 28);
   for (const t of TEMPLATES) {
     assert.ok(FONTS[t.font] && t.swatches.includes(t.accent), t.id); assert.equal(t.ats, t.layout === "single", t.id);
     assert.ok(resumeSchema.safeParse({ ...resume(), updatedAt: 1, design: { ...designFor(t.id), photo: "rounded" } }).success, t.id);
