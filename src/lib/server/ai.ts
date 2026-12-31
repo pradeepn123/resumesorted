@@ -60,7 +60,7 @@ Proofread this resume. List up to 10 real mistakes, the most serious first.
   if (a.task === "letter") return `${tag("resume", a.resume)}${tag("job_ad", a.jobAd)}${tag("job_title", a.role)}${tag("company", a.company)}${tag("current_letter", a.mode === "improve" ? a.text : "")}${tag("request", a.ask)}
 ${a.mode === "improve" ? "Rewrite <current_letter> so it is clearer, warmer and easier to read. Keep every fact and every paragraph's meaning, and add no new facts." : "Write the body of this person's cover letter for this job."} This is a letter, not a resume, so the rules about first person, action verbs and full stops do not apply here. The rules about honesty do.
 - Write as the person, in the first person, in full sentences. Sound like a real, polite person, not an advert.
-- 3 or 4 paragraphs, 130 to 220 words in all. One item in the list for each paragraph.
+- 3 or 4 paragraphs, 130 to 220 words in all, with an empty line between paragraphs. Answer with the paragraphs only, and nothing before or after them.
 - First paragraph: the job they are applying for, the company, and the one thing about them that fits it best. Write [job title] or [company] if it is not given.
 - Middle: one or two examples of work, studies or projects from <resume> or <request>, told as short stories with their results. Choose the ones this job needs most. Do not list everything.
 - Last paragraph: why this company, then an offer to talk and a thank you. If they gave no reason, write the blank [why this company]. Never invent a reason or claim to know facts about the company that are not in <job_ad>.
@@ -94,12 +94,13 @@ async function run<T>(schema: ZodType<T>, text: string, max: number): Promise<T>
   return out;
 }
 
-/** Groq, or Ollama on this computer. */
-async function open<T>(p: "groq" | "local", schema: ZodType<T>, text: string, max: number, model: string, retry = p === "local"): Promise<T> {
+/** Groq, or Ollama on this computer. Letters come back as plain text: asked for as JSON, most of them failed on Groq. */
+async function open<T>(p: "groq" | "local", schema: ZodType<T>, text: string, max: number, model: string, retry = true): Promise<T> {
+  const plain = (schema as unknown) === letterSchema;
   const { $schema: _, ...shape } = z.toJSONSchema(schema), messages = [{ role: "system", content: RULES }, { role: "user", content: text }];
   const [url, body] = p === "groq"
-    ? ["https://api.groq.com/openai/v1/chat/completions", { model, messages, max_completion_tokens: max, ...(model.includes("gpt-oss") ? { reasoning_effort: "low" } : {}), response_format: { type: "json_schema", json_schema: { name: "resume", strict: true, schema: shape } } }] as const
-    : [`${process.env.OLLAMA_URL || "http://127.0.0.1:11434"}/api/chat`, { model, messages, stream: false, think: false, format: shape, keep_alive: "15m", options: { num_ctx: 8192, num_predict: max, temperature: 0.2 } }] as const;
+    ? ["https://api.groq.com/openai/v1/chat/completions", { model, messages, max_completion_tokens: max, ...(model.includes("gpt-oss") ? { reasoning_effort: "low" } : {}), ...(plain ? {} : { response_format: { type: "json_schema", json_schema: { name: "resume", strict: true, schema: shape } } }) }] as const
+    : [`${process.env.OLLAMA_URL || "http://127.0.0.1:11434"}/api/chat`, { model, messages, stream: false, think: false, ...(plain ? {} : { format: shape }), keep_alive: "15m", options: { num_ctx: 8192, num_predict: max, temperature: 0.2 } }] as const;
   let r: Response;
   try {
     r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...(p === "groq" ? { authorization: `Bearer ${process.env.GROQ_API_KEY ?? ""}` } : {}) }, body: JSON.stringify(body), signal: AbortSignal.timeout(p === "groq" ? 40_000 : 85_000) });
@@ -108,19 +109,27 @@ async function open<T>(p: "groq" | "local", schema: ZodType<T>, text: string, ma
     throw new AiError(p === "local" ? `The AI on this computer is not running. Start it with "ollama serve", then try again. ${PHRASES}` : "The AI could not be reached. Try again.", 503);
   }
   if (!r.ok) {
-    console.error("AI error:", r.status, (await r.text()).slice(0, 300));
+    // Only the reason is logged. The full reply can hold what the person wrote.
+    const why = await r.json().catch(() => null);
+    console.error("AI error:", r.status, why?.error?.code ?? "", String(why?.error?.message ?? "").slice(0, 200));
     if (r.status === 429) throw new AiError(`The free AI is at its limit right now. Try again in a minute, or tomorrow if it keeps happening. ${PHRASES}`, 503);
     if (r.status === 401 || r.status === 403) throw new AiError(`AI writing is not connected yet. ${PHRASES}`, 503);
     if (r.status === 404 && p === "local") throw new AiError(`The AI model is not on this computer yet. Run "ollama pull ${model}", then try again.`, 503);
     if (r.status === 413) throw new AiError("That is too much text for the AI. Shorten it and try again.", 422);
+    if (retry && (r.status === 400 || r.status >= 500)) return open(p, schema, text, max, model, false);
     throw new AiError("The AI did not finish. Try again.", 502);
   }
+  let end = "";
   try {
     const j = await r.json();
+    end = String((p === "groq" ? j.choices[0].finish_reason : j.done_reason) ?? "");
     // Special hyphens and spaces look the same but can stop resume software from matching a word.
-    return schema.parse(JSON.parse((p === "groq" ? j.choices[0].message.content : j.message.content).replace(/[\u2010\u2011]/g, "-").replace(/[\u00a0\u202f]/g, " ")));
+    const said = String((p === "groq" ? j.choices[0].message.content : j.message.content) ?? "").replace(/[\u2010\u2011]/g, "-").replace(/[\u00a0\u202f]/g, " ").trim();
+    if (!said || end === "length") throw new Error("cut off");
+    return schema.parse(plain ? { paragraphs: said.replace(/\*\*/g, "").split(/\n+/) } : JSON.parse(said));
   } catch {
-    // The small local model now and then runs on until it is cut off. A second try nearly always works.
+    console.error("AI answer not usable:", end || "no reason given");
+    // An answer is now and then empty or cut off. A second try nearly always works.
     if (retry) return open(p, schema, text, max, model, false);
     throw new AiError("The AI did not finish. Try again.", 502);
   }
@@ -193,7 +202,7 @@ export function realIssues(issues: Issue[], resume: string): Issue[] {
 }
 /** One text with a line between paragraphs, without a greeting or sign-off, and without figures the person never gave. */
 export function letterBody(list: string[], source: string, given: { role?: string; company?: string } = {}): string {
-  const out = list.flatMap((p) => p.split("\n")).map((p) => p.replace(/^\s*[•*-]\s+/, "").trim()).filter((p) => p && !/^(dear\b.{0,60}|to whom it may concern)[,:]?$/i.test(p) && !/^(yours (sincerely|faithfully|truly)|sincerely|(kind|best|warm) regards|regards)\b.{0,60}$/i.test(p)).map((p) => onlyKnownNumbers(p, source).replace(/\[job title\]/gi, () => given.role?.trim() || "[job title]").replace(/\[company\]/gi, () => given.company?.trim() || "[company]"));
+  const out = list.flatMap((p) => p.split("\n")).map((p) => p.replace(/^\s*[•*-]\s+/, "").trim()).filter((p) => p && !/^((here('s|’s| is)|sure)\b.{0,80}:|subject:.*)$/i.test(p) && !/^(dear\b.{0,60}|to whom it may concern)[,:]?$/i.test(p) && !/^(yours (sincerely|faithfully|truly)|sincerely|(kind|best|warm) regards|regards)\b.{0,60}$/i.test(p)).map((p) => onlyKnownNumbers(p, source).replace(/\[job title\]/gi, () => given.role?.trim() || "[job title]").replace(/\[company\]/gi, () => given.company?.trim() || "[company]"));
   if (!out.length) throw new AiError("The AI had nothing to write. Add a job title or a few details first.", 422);
   return out.slice(0, 6).join("\n\n");
 }
