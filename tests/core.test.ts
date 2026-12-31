@@ -121,7 +121,7 @@ test("example text is noticed and can be cleared", () => {
 test("what a payment unlocks", () => {
   const day = 86_400_000, one = [{ orderId: "s", plan: "single", resumeId: "a", paidAt: 0 }], pass = (orderId: string, paidAt = 0) => ({ orderId, plan: "pass", resumeId: null, paidAt });
   const use = (orderId: string, resumeId: string, template: string) => ({ orderId, resumeId, template }), can = (a: Access, t = "horizon") => mayDownload(a, t);
-  assert.deepEqual([PLANS.single.price, PLANS.pass.price, PLANS.single.templates, PLANS.pass.templates, lasts("single"), lasts("pass")], [29, 119, 1, 5, "1 week", "30 days"]);
+  assert.deepEqual([PLANS.single.price, PLANS.pass.price, PLANS.single.templates, PLANS.pass.templates, lasts("single"), lasts("pass")], [29, 119, 1, 5, "1 week", "14 days"]);
   // One template: any may be chosen until the first download, then only that one.
   assert.ok(can(accessTo(one, [], "a", 7 * day - 1)) && can(accessTo(one, [], "a", 1), "atlas")); assert.ok(!can(accessTo(one, [], "b", 1)), "not for another resume");
   const got = accessTo(one, [use("s", "a", "horizon")], "a", 1);
@@ -130,7 +130,7 @@ test("what a payment unlocks", () => {
   assert.ok(can(accessTo([...one, { ...one[0], orderId: "s2", paidAt: 1 }], [use("s", "a", "horizon")], "a", 2), "atlas"), "paying again adds another template");
   assert.deepEqual(accessTo(one, [], "b", 1).covered, { a: 7 * day }, "the other resume knows what the plan covers");
   // Five templates, for one resume or several.
-  assert.ok(can(accessTo([pass("p")], [], "b", 30 * day - 1))); assert.ok(!can(accessTo([pass("p")], [], "b", 30 * day)));
+  assert.ok(can(accessTo([pass("p")], [], "b", 14 * day - 1))); assert.ok(!can(accessTo([pass("p")], [], "b", 14 * day)));
   const same = ["horizon", "atlas", "orbit", "metro", "studio"].map((t) => use("p", "a", t)), mixed = same.map((u, i) => ({ ...u, resumeId: `r${i}` }));
   assert.equal(accessTo([pass("p")], same.slice(1), "a", 1).pass!.left, 1); assert.ok(can(accessTo([pass("p")], same.slice(1), "a", 1), "quill"));
   const full = accessTo([pass("p")], same, "a", 1); assert.ok(can(full, "metro"), "one already counted stays free"); assert.ok(!can(full, "quill"), "number 6 is refused"); assert.equal(full.pass!.left, 0);
