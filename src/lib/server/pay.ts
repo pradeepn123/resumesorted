@@ -1,7 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Kysely } from "kysely";
 import { isRealName, sameName } from "../names";
-import { accessTo, type PlanId } from "../plans";
+import { accessTo, mayDownload, type PlanId } from "../plans";
+import { getTemplate, TEMPLATES } from "../templates";
 import { priceWith } from "../rewards";
 import { db, type DB } from "./db";
 import { points } from "./rewards";
@@ -40,21 +41,29 @@ export const ownsOrder = async (userId: string, orderId: string) =>
   Boolean(await db.selectFrom("payment").select("orderId").where("orderId", "=", orderId).where("userId", "=", userId).executeTakeFirst());
 async function read(at: Kysely<DB>, userId: string, resumeId: string) {
   const paid = await at.selectFrom("payment").select(["orderId", "plan", "resumeId", "paidAt"]).where("userId", "=", userId).where("paidAt", "is not", null).execute();
-  const taken = paid.length ? await at.selectFrom("download").select(["orderId", "resumeId"]).where("orderId", "in", paid.map((p) => p.orderId)).execute() : [];
+  const taken = paid.length ? await at.selectFrom("template_use").select(["orderId", "resumeId", "template"]).where("orderId", "in", paid.map((p) => p.orderId)).execute() : [];
   const a = accessTo(paid.map((p) => ({ ...p, paidAt: Number(p.paidAt) })), taken, resumeId, Date.now());
-  const fixed = a.open ? await at.selectFrom("fixed_name").select("name").where("userId", "=", userId).where("resumeId", "=", resumeId).where("orderId", "in", a.orders).executeTakeFirst() : undefined;
+  const fixed = a.orders.length ? await at.selectFrom("fixed_name").select("name").where("userId", "=", userId).where("resumeId", "=", resumeId).where("orderId", "in", a.orders).executeTakeFirst() : undefined;
   return { ...a, name: fixed?.name ?? null };
 }
 export const access = (userId: string, resumeId: string) => read(db, userId, resumeId);
-/** Call before handing over a file. A pass counts each resume once, and the first download fixes whose resume it is. */
-export const take = (userId: string, resumeId: string, name: string): Promise<"ok" | "unpaid" | "name"> => db.transaction().execute(async (t) => {
+/** Call before handing over a file. Each template counts once, and the first download fixes whose resume it is. */
+export const take = (userId: string, resumeId: string, template: string, name: string): Promise<"ok" | "unpaid" | "template" | "name"> => db.transaction().execute(async (t) => {
   // Two downloads at the same moment wait for each other here, so neither can slip past the limit.
   await t.selectFrom("payment").select("orderId").where("userId", "=", userId).where("paidAt", "is not", null).orderBy("orderId").forUpdate().execute();
   const a = await read(t, userId, resumeId);
-  if (!a.unlocked) return "unpaid";
+  if (!mayDownload(a, template)) return Object.keys(a.templates).length ? "template" : "unpaid";
   if (a.name !== null && !sameName(a.name, name)) return "name";
-  if (a.from) await t.insertInto("download").values({ orderId: a.from, resumeId, createdAt: String(Date.now()) }).onConflict((c) => c.doNothing()).execute();
+  if (!Object.hasOwn(a.templates, template)) await t.insertInto("template_use").values({ orderId: a.from!, resumeId, template, createdAt: String(Date.now()) }).onConflict((c) => c.doNothing()).execute();
   if (a.name === null && isRealName(name)) await t.insertInto("fixed_name").values({ orderId: a.orders[0], resumeId, userId, name: name.trim() }).onConflict((c) => c.doNothing()).execute();
   return "ok";
 });
-export const WRONG_NAME = "This resume was first downloaded under another name. Change the name back to download it.";
+export const isTemplate = (v: unknown): v is string => TEMPLATES.some((t) => t.id === v);
+/** What to answer when a download is refused. */
+export async function refusal(got: "unpaid" | "template" | "name", userId: string, resumeId: string): Promise<[string, number]> {
+  if (got === "name") return [WRONG_NAME, 409];
+  if (got === "unpaid") return ["Pay for this resume to download it.", 402];
+  const names = Object.keys((await access(userId, resumeId)).templates).map((t) => getTemplate(t).name).join(", ");
+  return [`Your plan covers this resume in ${names}. Change the template back, or choose a plan for this one.`, 402];
+}
+const WRONG_NAME = "This resume was first downloaded under another name. Change the name back to download it.";

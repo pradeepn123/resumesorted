@@ -1,6 +1,7 @@
 import { toDocx } from "@/lib/docx-export";
 import { resumeSchema } from "@/lib/schema";
-import { access, take, WRONG_NAME } from "@/lib/server/pay";
+import { mayDownload } from "@/lib/plans";
+import { access, isTemplate, refusal, take } from "@/lib/server/pay";
 import { deny, sameOrigin, userFrom } from "@/lib/server/session";
 /** Made on the server so the paid check cannot be skipped in the browser. */
 export async function POST(req: Request) {
@@ -12,11 +13,13 @@ export async function POST(req: Request) {
   let json: unknown; try { json = JSON.parse(text); } catch { return deny("Not valid.", 400); }
   const r = resumeSchema.safeParse(json);
   if (!r.success) return deny("This resume has a field that is too long or not valid.", 400);
-  const unpaid = () => deny("Pay for this resume to download it.", 402);
-  if (!(await access(user.id, r.data.id)).unlocked) return unpaid();
+  const { id, design: { template } } = r.data;
+  if (!isTemplate(template)) return deny("Choose a template first.", 400);
+  const a = await access(user.id, id);
+  if (!mayDownload(a, template)) return deny(...(await refusal(Object.keys(a.templates).length ? "template" : "unpaid", user.id, id)));
   // Made first, so a file that fails is not counted.
   const file = await toDocx(r.data);
-  const got = await take(user.id, r.data.id, r.data.data.basics.name);
-  if (got !== "ok") return got === "name" ? deny(WRONG_NAME, 409) : unpaid();
+  const got = await take(user.id, id, template, r.data.data.basics.name);
+  if (got !== "ok") return deny(...(await refusal(got, user.id, id)));
   return new Response(file, { headers: { "content-type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document" } });
 }

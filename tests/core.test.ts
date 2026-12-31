@@ -15,7 +15,7 @@ import { resumeSchema } from "../src/lib/schema";
 import { planSync } from "../src/lib/sync-plan";
 import { isRealName, sameName } from "../src/lib/names";
 import { alignOf, dropAt, nudge, setAlign } from "../src/lib/arrange";
-import { accessTo, lasts, PLANS } from "../src/lib/plans";
+import { accessTo, mayDownload, type Access, lasts, PLANS } from "../src/lib/plans";
 import { isCode, priceWith, rupees } from "../src/lib/rewards";
 import { claim } from "../src/lib/server/db";
 import { signed } from "../src/lib/server/pay";
@@ -120,17 +120,22 @@ test("example text is noticed and can be cleared", () => {
 });
 test("what a payment unlocks", () => {
   const day = 86_400_000, one = [{ orderId: "s", plan: "single", resumeId: "a", paidAt: 0 }], pass = (orderId: string, paidAt = 0) => ({ orderId, plan: "pass", resumeId: null, paidAt });
-  assert.ok(accessTo(one, [], "a", 7 * day - 1).open); assert.equal(accessTo(one, [], "a", 1).until, 7 * day);
-  const over = accessTo(one, [], "a", 7 * day); assert.ok(!over.unlocked && over.ended, "one resume lasts a week"); assert.ok(!accessTo(one, [], "b", 8 * day).ended);
-  assert.ok(accessTo([...one, { ...one[0], orderId: "s2", paidAt: 9 * day }], [], "a", 10 * day).open, "paying again opens it again");
-  assert.deepEqual([PLANS.single.price, PLANS.pass.price, PLANS.pass.resumes, lasts("single"), lasts("pass")], [29, 119, 5, "1 week", "30 days"]);
-  assert.ok(!accessTo(one, [], "b", 1).unlocked);
-  assert.ok(accessTo([pass("p")], [], "b", 30 * day - 1).unlocked); assert.ok(!accessTo([pass("p")], [], "b", 30 * day).unlocked);
-  assert.deepEqual(accessTo(one, [], "b", 1).covered, { a: 7 * day }, "the other resume knows what the plan covers"); assert.ok(accessTo([...one, { orderId: "s2", plan: "single", resumeId: "b", paidAt: 1 }], [], "b", 2).open, "paying for the second opens it");
-  const full = Array.from({ length: PLANS.pass.resumes }, (_, i) => ({ orderId: "p", resumeId: `r${i}` }));
-  assert.equal(accessTo([pass("p")], full.slice(1), "new", 1).pass!.left, 1); assert.ok(accessTo([pass("p")], full.slice(1), "new", 1).unlocked);
-  assert.ok(!accessTo([pass("p")], full, "new", 1).unlocked, "number 6 is refused"); assert.ok(accessTo([pass("p")], full, "r3", 1).open, "one already counted stays free");
-  assert.equal(accessTo([pass("q", 5), pass("p")], full, "new", 6).from, "q", "a second pass adds more");
+  const use = (orderId: string, resumeId: string, template: string) => ({ orderId, resumeId, template }), can = (a: Access, t = "horizon") => mayDownload(a, t);
+  assert.deepEqual([PLANS.single.price, PLANS.pass.price, PLANS.single.templates, PLANS.pass.templates, lasts("single"), lasts("pass")], [29, 119, 1, 5, "1 week", "30 days"]);
+  // One template: any may be chosen until the first download, then only that one.
+  assert.ok(can(accessTo(one, [], "a", 7 * day - 1)) && can(accessTo(one, [], "a", 1), "atlas")); assert.ok(!can(accessTo(one, [], "b", 1)), "not for another resume");
+  const got = accessTo(one, [use("s", "a", "horizon")], "a", 1);
+  assert.deepEqual(got.templates, { horizon: 7 * day }); assert.ok(can(got)); assert.ok(!can(got, "atlas"), "a second template is refused"); assert.equal(got.pass, null);
+  const over = accessTo(one, [use("s", "a", "horizon")], "a", 7 * day); assert.ok(!can(over) && over.ended && !Object.keys(over.templates).length, "it lasts a week, then any template can be chosen again"); assert.ok(!accessTo(one, [], "b", 8 * day).ended);
+  assert.ok(can(accessTo([...one, { ...one[0], orderId: "s2", paidAt: 1 }], [use("s", "a", "horizon")], "a", 2), "atlas"), "paying again adds another template");
+  assert.deepEqual(accessTo(one, [], "b", 1).covered, { a: 7 * day }, "the other resume knows what the plan covers");
+  // Five templates, for one resume or several.
+  assert.ok(can(accessTo([pass("p")], [], "b", 30 * day - 1))); assert.ok(!can(accessTo([pass("p")], [], "b", 30 * day)));
+  const same = ["horizon", "atlas", "orbit", "metro", "studio"].map((t) => use("p", "a", t)), mixed = same.map((u, i) => ({ ...u, resumeId: `r${i}` }));
+  assert.equal(accessTo([pass("p")], same.slice(1), "a", 1).pass!.left, 1); assert.ok(can(accessTo([pass("p")], same.slice(1), "a", 1), "quill"));
+  const full = accessTo([pass("p")], same, "a", 1); assert.ok(can(full, "metro"), "one already counted stays free"); assert.ok(!can(full, "quill"), "number 6 is refused"); assert.equal(full.pass!.left, 0);
+  assert.ok(!can(accessTo([pass("p")], same, "b", 1), "horizon"), "another resume in a used template counts too"); assert.ok(!can(accessTo([pass("p")], mixed, "r3", 1), "horizon"));
+  assert.equal(accessTo([pass("q", 5), pass("p")], same, "new", 6).from, "q", "a second pass adds more"); assert.equal(accessTo([...one, pass("p")], [], "a", 1).from, "s", "the payment for this resume is used before the pass");
 });
 test("points take 1% off each, up to the limit", () => {
   assert.deepEqual(priceWith("single", 2), { used: 2, paise: 2842 }); assert.deepEqual(priceWith("pass", 500), { used: 20, paise: 9520 }); assert.deepEqual(priceWith("pass", -4), { used: 0, paise: 11900 });

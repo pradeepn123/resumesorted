@@ -25,12 +25,13 @@ import { ExampleNote } from "./ExampleNote";
 import { SaveState } from "./SaveState";
 import { isRealName, sameName } from "@/lib/names";
 import { PLANS } from "@/lib/plans";
-import { useUnlocked } from "@/components/download/access";
+import { inTemplate, useUnlocked } from "@/components/download/access";
+import { getTemplate } from "@/lib/templates";
 
 export function Builder({ id }: { id: string }) {
   const ready = useHydrated();
   const resume = useResumes((s) => s.resumes[id]);
-  const { data: session } = useSession(), access = useUnlocked(id, session?.user.id), away = useAway();
+  const { data: session } = useSession(), access = useUnlocked(id, resume?.design.template ?? "", session?.user.id), away = useAway();
   if (!ready) return <div className="min-h-screen bg-wash" />;
   if (away) return <main className="min-h-screen bg-wash"><Away /></main>;
   if (!resume) return (
@@ -52,7 +53,7 @@ function Editor({ resume, access }: { resume: Resume; access: ReturnType<typeof 
   const name = resume.data.basics.name, wrongName = access.name !== null && !sameName(access.name, name);
   const query = useSearchParams(), byAi = query.get("ai") === "1", imported = byAi || query.get("imported") === "1";
   const [notice, setNotice] = useState(imported);
-  const [tab, setTab] = useState<Tab>(query.get("tab") === "score" ? "score" : "write"), [open, setOpen] = useState(""), [view, setView] = useState<"edit" | "preview">("edit");
+  const [tab, setTab] = useState<Tab>(query.get("tab") === "score" ? "score" : query.get("tab") === "templates" ? "templates" : "write"), [open, setOpen] = useState(""), [view, setView] = useState<"edit" | "preview">("edit");
   const [zoom, setZoom] = useState(0), [fit, setFit] = useState(0.7);
   const panel = useRef<HTMLDivElement>(null), desk = useRef<HTMLDivElement>(null);
   const { measurer, count, render } = usePages(resume);
@@ -114,6 +115,7 @@ function Editor({ resume, access }: { resume: Resume; access: ReturnType<typeof 
         </div>
       </header>
       {sync.state === "error" && <p role="alert" className="flex-none bg-[#fff0d6] px-5 py-2.5">{sync.message}</p>}
+      {access.only && !access.open && <div role="status" className="flex flex-none flex-wrap items-center gap-x-4 gap-y-2 bg-lilac px-5 py-2.5"><p>Your plan covers this resume in {access.only.map((t) => getTemplate(t).name).join(", ")}, not in {getTemplate(resume.design.template).name}.</p><button className="font-semibold underline" onClick={() => style(inTemplate(access.only![0], resume.design))}>Change it back</button></div>}
       {saveError && <p role="alert" className="flex-none bg-[#fbe6e4] px-5 py-2.5 font-medium text-danger">This browser is out of storage, so your latest changes are not saved. Download a copy now, then delete old resumes.</p>}
       <div className="flex min-h-0 flex-1 lg:gap-3 lg:pb-3 lg:pr-3">
         <nav aria-label="Editor tools" className="hidden w-[92px] flex-none flex-col gap-1.5 pl-3 lg:flex">
@@ -129,9 +131,9 @@ function Editor({ resume, access }: { resume: Resume; access: ReturnType<typeof 
             <AiPlace value={{ id, back: `/builder/${id}` }}><ContentPanel data={resume.data} edit={edit} open={open} setOpen={show} example={fresh} tips={checks.filter((c) => !c.ok && c.target === open)} finish={() => pick("score")} fixedName={access.name} /></AiPlace>
           </>}
           {tab !== "write" && <div className="mb-5"><h1 className="font-head text-3xl font-semibold tracking-[-.025em]">{TITLES[tab][0]}</h1><p className="mt-1 text-soft">{TITLES[tab][1]}</p></div>}
-          {tab === "templates" && <TemplatePanel resume={resume} set={style} />}
+          {tab === "templates" && <TemplatePanel resume={resume} set={style} only={access.only} until={access.only ? Math.max(...Object.values(access.templates)) : 0} all={access.pass !== null} />}
           {tab === "style" && <>{count > 1 && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-lime p-4"><p className="font-semibold" role="status">{squeeze === "full" ? `Still ${count} pages. Shorten or hide a section.` : `Your resume is ${count} pages`}</p><button className="btn btn-main btn-sm" onClick={() => setSqueeze("on")}>Fit to one page</button></div>}<StylePanel resume={resume} set={style} edit={editOnPage} setPhoto={(photo) => edit((d) => ({ ...d, basics: { ...d.basics, photo } }))} /></>}
-          {tab === "score" && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-lilac/60 px-4 py-3.5"><p><b className="block">Finished editing?</b>{access.open ? "Download it as PDF or Word." : canSave ? `You have ${access.pass?.left} downloads left.` : `Download it from ₹${PLANS.single.price}.`}</p><Link className="btn btn-main btn-sm" href={`/download/${id}`}><Download className="size-[18px]" />{canSave ? "Download" : "See the plans"}</Link><Link className="w-full font-semibold underline" href={`/jobs?resume=${id}`}>Find jobs that fit this resume</Link></div>}
+          {tab === "score" && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-lilac/60 px-4 py-3.5"><p><b className="block">Finished editing?</b>{access.open ? "Download it as PDF or Word." : canSave ? (access.pass?.left ? `You have ${access.pass.left} ${access.pass.left === 1 ? "template" : "templates"} left.` : "Your payment is in. Choose your template, then download it.") : `Download it from ₹${PLANS.single.price}.`}</p><Link className="btn btn-main btn-sm" href={`/download/${id}`}><Download className="size-[18px]" />{canSave ? "Download" : "See the plans"}</Link><Link className="w-full font-semibold underline" href={`/jobs?resume=${id}`}>Find jobs that fit this resume</Link></div>}
           {tab === "score" && <CheckPanel resume={resume} go={go} example={example.size > 0} edit={editOnPage} />}
         </div>
         <div className={`${view === "preview" ? "flex" : "hidden"} relative min-w-0 flex-1 flex-col overflow-clip bg-sand lg:flex lg:rounded-[28px]`}>

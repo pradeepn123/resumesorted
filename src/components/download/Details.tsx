@@ -8,19 +8,21 @@ const { single, pass } = PLANS;
 const H = ({ children }: { children: string }) => <h2 className="display text-[clamp(28px,3.2vw,42px)]">{children}</h2>;
 const ROWS = [
   ["Price", `₹${single.price}, paid once`, `₹${pass.price}, paid once`],
-  ["Resumes you can download", "1, the one you pay for", `Any ${pass.resumes}`],
+  ["Templates you can download", "1, for the resume you pay for", `${pass.templates}, for one resume or several`],
+  ["Changing the template", "Until your first download", `Until you have used all ${pass.templates}`],
   ["Time to download", lasts("single"), lasts("pass")],
-  ["Downloading the same resume again", "Free in that time", "Free in that time"],
+  ["Downloading the same one again", "Free in that time", "Free in that time"],
   ["PDF and Word", "Both", "Both"],
-  ["Editing", "All your resumes, always", "All your resumes, always"],
+  ["Editing text, photo and colours", "Always", "Always"],
   ["AI requests added", String(single.ai), String(pass.ai)],
   ["Renews by itself", "Never", "Never"],
 ];
 const YES = ["Fix a spelling mistake: Rahul Shrama to Rahul Sharma", "Add your surname, middle name or an initial", "Change capitals or the order of your names"];
 const NO = ["Put in another person’s name: Rahul Sharma to Vikram Singh", "Leave the name empty", "Lend the resume to a friend to fill in and download"];
 const ASK = [
-  ["Can I edit my resume after I download it?", `Yes. Change the text, photo, template or colours whenever you like, then download it again free while your time runs. The name is the only thing with a limit.`],
-  ["I want to make a resume for someone else. What do I do?", `Make a new resume for them. With ${single.name}, pay ₹${single.price} again for the new one. With ${pass.name}, it uses 1 of your ${pass.resumes} downloads.`],
+  ["Can I edit my resume after I download it?", `Yes. Change the text, photo, colours or font whenever you like, then download it again free while your time runs. Only the name and the template have a limit.`],
+  ["Can I change the template after I download?", `With ₹${single.price}, no: your first download fixes it. With ₹${pass.price}, yes, until you have downloaded in ${pass.templates} templates. After that you can make a copy of your resume in another template and pay for the copy.`],
+  ["I want to make a resume for someone else. What do I do?", `Make a new resume for them. Pay ₹${single.price} for the new one. If you have the ₹${pass.price} plan, it uses 1 of your ${pass.templates} templates.`],
   ["What happens when my time ends?", "Nothing is charged. Your resume stays in your account and you can still edit it. To download it again, choose a plan again. Files you already saved are yours to keep."],
   ["My name has really changed. Can you help?", `Yes. Write to ${SITE.email} from the email address of your account.`],
   ["Can I use my account on two devices?", "Yes, but on one at a time. Logging in on a second device logs you out on the first. Your resumes and your plan move with you."],

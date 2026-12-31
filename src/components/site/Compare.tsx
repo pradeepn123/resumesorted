@@ -8,11 +8,11 @@ const every = (label: string) => [label, true, true, true] as const;
 /** true is a tick and false is a dash. Numbers come from the files the server charges by, so they cannot disagree. */
 const ROWS: readonly (readonly [string, string | boolean, string | boolean, string | boolean])[] = [
   every("Make and edit unlimited resumes"),
-  every(`All ${TEMPLATES.length} templates, colours and fonts`),
+  every(`Try all ${TEMPLATES.length} templates, colours and fonts`),
   every("Import from PDF, Word, Excel or LinkedIn"),
   every("Score, ATS check and job ad matching"),
   every("No watermark"),
-  ["Download as PDF and Word", false, "1 resume", `${pass.resumes} resumes`],
+  ["Download as PDF and Word", false, "1 template", `${pass.templates} templates`],
   ["Edit and download again", false, `For ${lasts("single")}`, `For ${lasts("pass")}`],
   ["AI requests", `${AI_FREE}`, `+${single.ai}`, `+${pass.ai}`],
   ["Renews by itself", "Never", "Never", "Never"],

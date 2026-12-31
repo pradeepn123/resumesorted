@@ -8,6 +8,8 @@ export interface DB {
   ai_use: { userId: string; used: number };
   payment: { orderId: string; userId: string | null; plan: string; resumeId: string | null; amount: number; points: Generated<number>; paymentId: string | null; createdAt: string; paidAt: string | null };
   download: { orderId: string; resumeId: string; createdAt: string };
+  /** Which resume, in which template, a plan has been used for. `download` is the older list, by resume only, and is no longer written to. */
+  template_use: { orderId: string; resumeId: string; template: string; createdAt: string };
   fixed_name: { orderId: string; resumeId: string; userId: string; name: string };
   invite: { userId: string; code: string };
   referral: { friendId: string; userId: string; createdAt: string };
@@ -72,6 +74,10 @@ export async function migrate(authMigrations: () => Promise<void>) {
   await sql`alter table payment add column if not exists points integer not null default 0`.execute(db);
   // Which resumes a pass has been used for.
   await sql`create table if not exists download ("orderId" text not null references payment("orderId") on delete cascade, "resumeId" text not null, "createdAt" bigint not null, primary key ("orderId", "resumeId"))`.execute(db);
+  await sql`create table if not exists template_use ("orderId" text not null references payment("orderId") on delete cascade, "resumeId" text not null, template text not null, "createdAt" bigint not null, primary key ("orderId", "resumeId", template))`.execute(db);
+  // Resumes counted before templates were: each keeps its place, in the template it has now. Copied once.
+  await sql`insert into template_use select d."orderId", d."resumeId", r.body->'design'->>'template', d."createdAt" from download d join payment p on p."orderId" = d."orderId" join resume r on r."userId" = p."userId" and r.id = d."resumeId"
+    where r.body->'design'->>'template' is not null and not exists (select 1 from template_use u where u."orderId" = d."orderId" and u."resumeId" = d."resumeId")`.execute(db);
   // The name on a resume when it was first downloaded. Goes when the account goes.
   await sql`create table if not exists fixed_name ("orderId" text not null references payment("orderId") on delete cascade, "resumeId" text not null, "userId" text not null references "user"(id) on delete cascade, name text not null, primary key ("orderId", "resumeId"))`.execute(db);
   await sql`create table if not exists invite ("userId" text primary key references "user"(id) on delete cascade, code text not null unique)`.execute(db);

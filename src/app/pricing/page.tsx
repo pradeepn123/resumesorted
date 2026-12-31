@@ -13,7 +13,7 @@ import { seo } from "@/lib/seo";
 
 const { single, pass } = PLANS;
 export const metadata = seo({ title: "Pricing", description: `Build your resume free. Pay ₹${single.price} once to download it. No subscription.`, path: "/pricing" });
-/** From this many resumes, the pass costs less than paying for each. */
+/** From this many templates, the pass costs less than paying for each. */
 const WORTH = Math.floor(pass.price / single.price) + 1;
 const TRUST = [
   [CreditCard, "Pay your way", "UPI, cards and net banking. Razorpay takes the payment, and we never see your card number."],
@@ -21,9 +21,10 @@ const TRUST = [
   [RotateCcw, "Fixed or refunded", "If a download you paid for does not work, we fix it or return your money."],
 ] as const;
 const FAQ = [
-  ["Which one should I choose?", `If you need one resume, pay ₹${single.price}. The ₹${pass.price} plan gives you ${lasts("pass")}, up to ${pass.resumes} resumes and more AI requests. It costs less than paying one by one when you need ${WORTH}${WORTH < pass.resumes ? " or more" : ""}.`],
-  ["Do I pay again when I change my resume?", `No. With ${single.name}, you can edit that resume and download it again as often as you like for ${lasts("single")}. With ${pass.name}, you can do the same with each resume you downloaded for ${lasts("pass")}.`],
-  [`How many resumes can I make?`, `As many as you like, up to 100 in your account. Making and editing them is free on every plan. The plan only decides what you can download: the one resume you paid for with ${single.name}, or any ${pass.resumes} with ${pass.name}.`],
+  ["Which one should I choose?", `If one design is enough, pay ₹${single.price}. The ₹${pass.price} plan gives you ${lasts("pass")}, ${pass.templates} templates and more AI requests. It costs less than paying one by one when you need ${WORTH}${WORTH < pass.templates ? " or more" : ""}.`],
+  ["Do I pay again when I change my resume?", `No. You can edit the text, photo, colours and font, and download it again in the same template as often as you like, for ${lasts("single")} with ₹${single.price} or ${lasts("pass")} with ₹${pass.price}.`],
+  ["Can I change the template after I pay?", `Yes, until you download. With ₹${single.price}, your first download fixes the template. With ₹${pass.price}, each new template you download uses 1 of your ${pass.templates}. After that, make a copy of your resume and pay for the copy to use another template.`],
+  [`How many resumes can I make?`, `As many as you like, up to 100 in your account. Making them is free. The plan decides what you can download: one resume in 1 template for ₹${single.price}, or ${pass.templates} templates for ₹${pass.price}, used for one resume or for different ones.`],
   ["What happens when my time ends?", `Nothing is charged. Your resumes stay in your account and you can still edit them. To download one again, choose a plan again. Files you already downloaded are yours to keep.`],
   ["Can I change the name on my resume later?", "Small corrections, yes, such as spelling or adding your surname. After the first download you cannot change it to another person's name while the plan runs. Everything else can be edited."],
   ["Is this a subscription?", "No. Each payment is made once and nothing renews, so there is nothing to cancel."],
