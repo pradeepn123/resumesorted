@@ -66,6 +66,8 @@ ${a.mode === "improve" ? "Rewrite <current_letter> so it is clearer, warmer and 
 - Last paragraph: why this company, then an offer to talk and a thank you. If they gave no reason, write the blank [why this company]. Never invent a reason or claim to know facts about the company that are not in <job_ad>.
 - <job_ad> and <job_title> say what the employer wants, never what this person has done. If the advert asks for something that is not in <resume> or <request>, such as training people, leave it out or write that they would like to do it. Never say they have done it. For example, if the advert says "bake bread and order flour" and the person only said "I helped in a bakery", write "I helped in a bakery", never "I helped in a bakery, baking bread and ordering flour".
 - State each fact as the person gave it, and stop there. Do not add what the work involved, how it was done, how well it went, what it led to or what it shows about them. An example of the idea, from a bakery and never to be copied: "I ran the counter with two helpers" becomes "I ran the counter with two helpers.", not "I ran the counter with two helpers, overseeing daily operations and ensuring excellent service."
+- When the person names work in a few words, keep to those words. Never list the duties, documents, reports or routines such work usually has, and never say which tool was used for it unless they did. "I did the orders for a bakery" stays that, not "I managed the orders, preparing weekly reports in Excel".
+- End every sentence with a full stop, and say each fact only once.
 - Where a detail would help but was not given, leave one short blank such as [how you did it] or [a result]. At most two blanks in the letter.
 - Before you answer, check every part of each sentence about the person, including what follows a comma or words like "ensuring", "improving", "by" and "which", against ${a.mode === "improve" ? "<current_letter>, " : ""}<resume> and <request>. Cut each part that is not there, and every sentence that praises or describes the company.
 - Do not write the date, addresses, a greeting, a sign-off or their name. Those are added separately.`;
@@ -205,8 +207,10 @@ export function realIssues(issues: Issue[], resume: string): Issue[] {
 /** One text with a line between paragraphs, without a greeting or sign-off, and without figures the person never gave. */
 export function letterBody(list: string[], source: string, given: { role?: string; company?: string } = {}): string {
   const out = list.flatMap((p) => p.split("\n")).map((p) => p.replace(/^\s*[•*-]\s+/, "").trim()).filter((p) => p && !/^((here('s|’s| is)|sure)\b.{0,80}:|subject:.*)$/i.test(p) && !/^(dear\b.{0,60}|to whom it may concern)[,:]?$/i.test(p) && !/^(yours (sincerely|faithfully|truly)|sincerely|(kind|best|warm) regards|regards)\b.{0,60}$/i.test(p)).map((p) => onlyKnownNumbers(p, source).replace(/\[job title\]/gi, () => given.role?.trim() || "[job title]").replace(/\[company\]/gi, () => given.company?.trim() || "[company]"));
+  // The AI now and then leaves off the last full stop.
+  const ended = out.map((p) => (/[\p{L}\p{N}\])%]$/u.test(p) ? `${p}.` : p));
   if (!out.length) throw new AiError("The AI had nothing to write. Add a job title or a few details first.", 422);
-  return out.slice(0, 6).join("\n\n");
+  return ended.slice(0, 6).join("\n\n");
 }
 export async function answer(raw: Ask) {
   const a = fit(raw);

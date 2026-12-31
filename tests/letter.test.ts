@@ -66,3 +66,6 @@ test("the AI is told to let the facts set the length, and to add nothing", () =>
   for (const p of [fresh, better]) { assert.match(p, /The length follows the facts/); assert.match(p, /Do not add what the work involved/); assert.doesNotMatch(p, /130 to 220/); }
   assert.match(better, /against <current_letter>, <resume>/); assert.doesNotMatch(fresh, /against <current_letter>/);
 });
+test("each paragraph of an AI letter ends with a full stop", () => {
+  assert.equal(letterBody(["I led a team", "I can join soon.", "May we talk?", "I like [why this company]"], ""), "I led a team.\n\nI can join soon.\n\nMay we talk?\n\nI like [why this company].");
+});
