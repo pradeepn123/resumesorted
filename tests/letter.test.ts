@@ -61,3 +61,8 @@ test("AI letters: the request, and cleaning the answer", () => {
   assert.equal(letterBody(["The [job title] job at [company]."], "", { role: "Store Manager", company: "" }), "The Store Manager job at [company].");
   assert.throws(() => letterBody(["Dear Sir,"], ""), AiError);
 });
+test("the AI is told to let the facts set the length, and to add nothing", () => {
+  const ask = { task: "letter", role: "Baker", company: "Fabrikam", ask: "", text: "I baked bread.", resume: "", jobAd: "" } as const, fresh = prompt({ ...ask, mode: "new" }), better = prompt({ ...ask, mode: "improve" });
+  for (const p of [fresh, better]) { assert.match(p, /The length follows the facts/); assert.match(p, /Do not add what the work involved/); assert.doesNotMatch(p, /130 to 220/); }
+  assert.match(better, /against <current_letter>, <resume>/); assert.doesNotMatch(fresh, /against <current_letter>/);
+});
