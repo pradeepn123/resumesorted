@@ -15,7 +15,7 @@ import { isPlan, lasts, PLANS, type PlanId } from "@/lib/plans";
 import { priceWith, REWARDS, rupees } from "@/lib/rewards";
 import { exampleParts } from "@/lib/sample";
 import type { GoogleState } from "@/lib/server/auth";
-import { SITE } from "@/lib/site";
+import { JOBS_ON, SITE } from "@/lib/site";
 import { useResumes } from "@/lib/store";
 import { BLANK, type Resume } from "@/lib/types";
 import { getTemplate } from "@/lib/templates";
@@ -145,7 +145,7 @@ function Checkout({ resume, google }: { resume: Resume; google: GoogleState }) {
                 </div>
               ); })}
             </div>
-            {can && <Link className="btn btn-line mt-4 w-full" href={`/jobs?resume=${id}`}>Find jobs that fit this resume</Link>}
+            {JOBS_ON && can && <Link className="btn btn-line mt-4 w-full" href={`/jobs?resume=${id}`}>Find jobs that fit this resume</Link>}
             {!can && !loading && <p className="mt-4 text-center text-[15px] text-soft">The buttons work as soon as you have {loggedIn ? "paid" : "logged in and paid"}.</p>}
           </Step></div>
         </div>

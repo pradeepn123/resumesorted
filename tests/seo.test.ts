@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { EXAMPLES } from "../src/lib/examples";
 import { SAMPLE_DATA } from "../src/lib/sample";
 import { PAGES } from "../src/lib/seo";
+import { JOBS_ON } from "../src/lib/site";
 import { TEMPLATES } from "../src/lib/templates";
 
 test("each job example quotes its own resume and uses a real template", () => {
@@ -21,5 +22,6 @@ test("every page is either listed for search or hidden from it", () => {
     if (path === "/resume-examples/[job]") continue;
     if (PAGES.includes(path === "/" ? "" : path)) assert.ok(code.includes(`path: "${path}"`), `${path} needs its own address`); else assert.match(code, /hidden\("/, `${path} should be hidden`);
   }
+  assert.equal(PAGES.includes("/jobs"), JOBS_ON);
   assert.ok(existsSync("public/og.png") && existsSync("public/logo.png"));
 });
