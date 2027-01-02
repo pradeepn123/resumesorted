@@ -1,6 +1,7 @@
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
 import { COOKIE } from "../rewards";
+import { isAdminEmail } from "../admin";
 import { SITE } from "../site";
 import { db, migrate, ready } from "./db";
 import { mustConfirm, sendMail } from "./mail";
@@ -58,7 +59,13 @@ const options = {
     try { await joined(user.id, ctx?.getCookie(COOKIE)); } catch (e) { console.error("Invite not counted:", (e as Error).message); }
   } } },
   // One device at a time, so a login cannot be shared. The newest one stays.
-  session: { create: { after: async (s) => { await db.deleteFrom("session").where("userId", "=", s.userId).where("id", "!=", s.id).where("createdAt", "<=", s.createdAt).execute(); } } } },
+  session: { create: { after: async (s, ctx) => {
+    // The admin pages open only for a login made with Google, so this remembers which ones were.
+    if (ctx?.path?.startsWith("/callback/")) {
+      const u = await db.selectFrom("user").select("email").where("id", "=", s.userId).executeTakeFirst();
+      if (u && isAdminEmail(u.email)) await db.insertInto("admin_login").values({ sessionId: s.id }).onConflict((c) => c.doNothing()).execute();
+    }
+    await db.deleteFrom("session").where("userId", "=", s.userId).where("id", "!=", s.id).where("createdAt", "<=", s.createdAt).execute(); } } } },
 } satisfies BetterAuthOptions;
 
 export const auth = betterAuth(options);

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { count } from "@/lib/count";
 import { designFor } from "@/lib/templates";
 import type { Design } from "@/lib/types";
 import { PLANS, type PlanId } from "@/lib/plans";
@@ -59,7 +60,7 @@ export function useUnlocked(resumeId: string, template: string, userId?: string)
 export function usePay({ resumeId, template, onPaid, check }: { resumeId: string; template: string; onPaid: () => Promise<unknown>; check: () => Promise<Status | null> }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const pay = async (plan: PlanId, usePoints: boolean) => {
-    setBusy(true); setError("");
+    setBusy(true); setError(""); count("pay");
     try {
       await push();
       const o = await api<{ orderId: string; amount: number; key: string; practice: boolean; name: string; email: string }>("/api/pay/order", { plan, resumeId, template, usePoints }, "The payment could not be started. Nothing was charged. Try again in a minute.");

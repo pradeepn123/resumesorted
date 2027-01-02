@@ -3,6 +3,7 @@ import { EB_Garamond, IBM_Plex_Mono, IBM_Plex_Sans, Kalam, Lato, Manrope, Mona_S
 import { HOME } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { SyncProvider } from "@/components/auth/SyncProvider";
+import { Counter } from "@/components/site/Counter";
 import { InviteCatcher } from "@/components/site/Invite";
 import "./globals.css";
 
@@ -32,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-scroll-behavior="smooth" className={[mona, onest, kalam, plex, mono, lato, source, manrope, poppins, garamond].map((f) => f.variable).join(" ")}>
       {/* Browser extensions such as ColorZilla add attributes to <body> before React starts. This ignores those, on this tag only. */}
-      <body suppressHydrationWarning><SyncProvider />{children}<InviteCatcher /></body>
+      <body suppressHydrationWarning><SyncProvider />{children}<InviteCatcher /><Counter /></body>
     </html>
   );
 }

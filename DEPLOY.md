@@ -45,7 +45,15 @@ Until this is done, visitors can build resumes but **cannot download them**.
 - **Legal pages.** Have someone qualified read `/privacy`, `/terms` and `/refunds`.
 - **AI limit.** Groq's free plan allows 100 requests a day for the whole site.
 
-## 6. Show up in Google
+## 6. Open the admin panel
+
+1. In Render, open **Environment** and add `ADMIN_EMAILS` with your own email. For more people, put commas between the emails.
+2. Deploy, then log out of the site and log in again with **Continue with Google**, using that email. A password login does not open it.
+3. Go to `https://YOUR-SITE/admin`. Everyone else sees "page not found".
+
+**Visitors** counts people per day, from the day it went live. Refunds are made in Razorpay, not here. To remove an admin, take the email out and deploy.
+
+## 7. Show up in Google
 
 1. Open search.google.com/search-console and add a property. Choose **URL prefix** and enter your full site address.
 2. Pick **HTML tag**. Copy only the code inside `content="..."`.

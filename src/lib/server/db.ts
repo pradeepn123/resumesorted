@@ -6,15 +6,23 @@ import type { Resume } from "../types";
 export interface DB {
   resume: { userId: string; id: string; body: Resume; updatedAt: string };
   ai_use: { userId: string; used: number };
-  payment: { orderId: string; userId: string | null; plan: string; resumeId: string | null; amount: number; points: Generated<number>; paymentId: string | null; createdAt: string; paidAt: string | null };
+  payment: { orderId: string; userId: string | null; plan: string; resumeId: string | null; amount: number; points: Generated<number>; /** Made with Razorpay's test keys: no real money. */ test: Generated<boolean>; paymentId: string | null; createdAt: string; paidAt: string | null };
   download: { orderId: string; resumeId: string; createdAt: string };
   /** Which resume, in which template, a plan has been used for. `download` is the older list, by resume only, and is no longer written to. */
   template_use: { orderId: string; resumeId: string; template: string; createdAt: string };
   fixed_name: { orderId: string; resumeId: string; userId: string; name: string };
   invite: { userId: string; code: string };
   referral: { friendId: string; userId: string; createdAt: string };
+  /** Extra AI requests given by an admin. */
+  ai_gift: { id: string; userId: string; amount: number; createdAt: string };
+  /** Logins an admin made with Google. Only these open the admin pages. */
+  admin_login: { sessionId: string };
+  /** How far each visitor got on each day. `visitor` is a random number that changes daily. */
+  visit: { day: string; visitor: string; step: string; hits: number; clicks: number };
+  /** What admins changed. */
+  admin_log: { id: string; admin: string; userId: string | null; what: string; why: string; createdAt: string };
   /** Made and changed by Better Auth. Only read here, except that a new login ends the older ones, and Google replaces an unconfirmed password. */
-  user: { id: string; email: string; emailVerified: boolean };
+  user: { id: string; name: string; email: string; emailVerified: boolean; createdAt: Date };
   account: { id: string; userId: string; providerId: string };
   session: { id: string; userId: string; createdAt: Date };
 }
@@ -72,6 +80,9 @@ export async function migrate(authMigrations: () => Promise<void>) {
     "createdAt" bigint not null, "paidAt" bigint)`.execute(db);
   await sql`create index if not exists payment_user on payment ("userId")`.execute(db);
   await sql`alter table payment add column if not exists points integer not null default 0`.execute(db);
+  await sql`alter table payment add column if not exists test boolean not null default false`.execute(db);
+  // Paid with test keys before the live ones were added on 24 December 2026. Razorpay's live records do not have it.
+  await sql`update payment set test = true where "orderId" = 'order_UFu501PyxnETk3' and not test`.execute(db);
   // Which resumes a pass has been used for.
   await sql`create table if not exists download ("orderId" text not null references payment("orderId") on delete cascade, "resumeId" text not null, "createdAt" bigint not null, primary key ("orderId", "resumeId"))`.execute(db);
   await sql`create table if not exists template_use ("orderId" text not null references payment("orderId") on delete cascade, "resumeId" text not null, template text not null, "createdAt" bigint not null, primary key ("orderId", "resumeId", template))`.execute(db);
@@ -84,6 +95,11 @@ export async function migrate(authMigrations: () => Promise<void>) {
   // Deleting an account takes its points back, so the same person cannot join again and again.
   await sql`create table if not exists referral ("friendId" text primary key references "user"(id) on delete cascade, "userId" text not null references "user"(id) on delete cascade, "createdAt" bigint not null)`.execute(db);
   await sql`create index if not exists referral_user on referral ("userId")`.execute(db);
+  await sql`create table if not exists ai_gift (id text primary key, "userId" text not null references "user"(id) on delete cascade, amount integer not null, "createdAt" bigint not null)`.execute(db);
+  await sql`create index if not exists ai_gift_user on ai_gift ("userId")`.execute(db);
+  await sql`create table if not exists visit (day text not null, visitor text not null, step text not null, hits integer not null, clicks integer not null, primary key (day, visitor, step))`.execute(db);
+  await sql`create table if not exists admin_login ("sessionId" text primary key references session(id) on delete cascade)`.execute(db);
+  await sql`create table if not exists admin_log (id text primary key, admin text not null, "userId" text references "user"(id) on delete set null, what text not null, why text not null, "createdAt" bigint not null)`.execute(db);
 }
 /** The local database sets itself up. A hosted one is set up once with `npm run migrate`. */
 export function ready(run: () => Promise<void>) {

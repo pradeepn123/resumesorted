@@ -228,11 +228,12 @@ export async function answer(raw: Ask) {
 }
 
 export async function allowance(userId: string) {
-  const [paid, row] = await Promise.all([
+  const [paid, row, gifts] = await Promise.all([
     db.selectFrom("payment").select("plan").where("userId", "=", userId).where("paidAt", "is not", null).execute(),
     db.selectFrom("ai_use").select("used").where("userId", "=", userId).executeTakeFirst(),
+    db.selectFrom("ai_gift").select("amount").where("userId", "=", userId).execute(),
   ]);
-  const total = paid.reduce((n, p) => n + (isPlan(p.plan) ? PLANS[p.plan].ai : 0), AI_FREE);
+  const total = paid.reduce((n, p) => n + (isPlan(p.plan) ? PLANS[p.plan].ai : 0), AI_FREE) + gifts.reduce((n, g) => n + g.amount, 0);
   return { total, left: Math.max(0, total - (row?.used ?? 0)) };
 }
 /** Counted before the AI is called, in one statement, so parallel clicks cannot slip past the limit. */

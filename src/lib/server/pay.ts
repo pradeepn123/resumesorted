@@ -31,12 +31,19 @@ export async function createOrder(userId: string, plan: PlanId, resumeId: string
     if (!res.ok) { console.error("Razorpay refused an order:", res.status); throw new Error("order"); }
     orderId = ((await res.json()) as { id: string }).id;
   }
-  await db.insertInto("payment").values({ orderId, userId, plan, resumeId: plan === "single" ? resumeId : null, amount, points: used, paymentId: null, createdAt: String(Date.now()), paidAt: null }).execute();
+  await db.insertInto("payment").values({ orderId, userId, plan, resumeId: plan === "single" ? resumeId : null, amount, points: used, test: practice || KEY.startsWith("rzp_test"), paymentId: null, createdAt: String(Date.now()), paidAt: null }).execute();
   return { orderId, amount, key: KEY, practice };
 }
 /** Safe to call twice: the page and Razorpay's own message both report the same payment. */
 export const markPaid = (orderId: string, paymentId: string) =>
   db.updateTable("payment").set({ paymentId, paidAt: String(Date.now()) }).where("orderId", "=", orderId).where("paidAt", "is", null).execute();
+/** Asks Razorpay whether an order was paid. Gives the payment number, or null if no money was taken. */
+export async function paidAtRazorpay(orderId: string): Promise<string | null> {
+  const res = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(orderId)}/payments`, { signal: AbortSignal.timeout(15000), headers: { authorization: `Basic ${Buffer.from(`${KEY}:${SECRET}`).toString("base64")}` } });
+  if (!res.ok) { console.error("Razorpay did not answer about an order:", res.status); throw new Error("razorpay"); }
+  const { items } = (await res.json()) as { items?: { id: string; status: string; order_id: string }[] };
+  return items?.find((p) => p.status === "captured" && p.order_id === orderId)?.id ?? null;
+}
 export const ownsOrder = async (userId: string, orderId: string) =>
   Boolean(await db.selectFrom("payment").select("orderId").where("orderId", "=", orderId).where("userId", "=", userId).executeTakeFirst());
 async function read(at: Kysely<DB>, userId: string, resumeId: string) {

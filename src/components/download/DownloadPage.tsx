@@ -8,6 +8,7 @@ import { Away, useAway } from "@/components/auth/Away";
 import { GoogleButton } from "@/components/auth/GoogleButton";
 import { ResumeThumb, usePages } from "@/components/resume/ResumePages";
 import { useSession } from "@/lib/auth-client";
+import { count } from "@/lib/count";
 import { useHydrated } from "@/lib/hydrated";
 import { hasLetter, isExampleLetter } from "@/lib/letter";
 import { isRealName, sameName } from "@/lib/names";
@@ -65,6 +66,7 @@ function Checkout({ resume, google }: { resume: Resume; google: GoogleState }) {
   const pdf = async () => {
     setNote({ text: "Getting your PDF ready", busy: true });
     try { await access.take(name); } catch (e) { fails(e); return; }
+    count("download");
     setTimeout(() => { window.print(); setNote({ text: "In the print window, choose Save as PDF. Closed it by mistake? Press Download PDF again, it costs nothing extra." }); }, 50);
   };
   const word = async () => {
@@ -74,6 +76,7 @@ function Checkout({ resume, google }: { resume: Resume; google: GoogleState }) {
       if (!res.ok) { void access.check(); throw new ApiError((await res.json().catch(() => ({}))).error || "The Word file could not be made. Try again in a minute.", res.status); }
       const url = URL.createObjectURL(await res.blob()), a = document.createElement("a");
       a.href = url; a.download = `${title}.docx`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+      count("download");
       setNote({ text: "Your Word file is downloaded. Look in your Downloads folder." }); void access.check();
     } catch (e) { fails(e); }
   };

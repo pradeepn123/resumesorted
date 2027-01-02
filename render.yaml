@@ -31,5 +31,8 @@ services:
       # The code from Google Search Console that proves the site is yours.
       - key: GOOGLE_SITE_VERIFICATION
         sync: false
+      # Who may open /admin: one or more emails, with commas between them. They must log in with Google.
+      - key: ADMIN_EMAILS
+        sync: false
       - key: NEXT_PUBLIC_CONTACT_EMAIL
         sync: false
